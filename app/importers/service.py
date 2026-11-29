@@ -6,6 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.models.court import Court, CourtSource
+from app.importers.approvals import FacilityApproval
 from app.importers.schemas import DPRCourtCandidate
 
 
@@ -21,14 +22,10 @@ def import_approved_courts(
     db: Session,
     candidates: Sequence[DPRCourtCandidate],
     *,
+    approvals: Sequence[FacilityApproval] | None = None,
     apply: bool = False,
 ) -> dict[str, int]:
-    """Stage approved inserts without committing the transaction.
-
-    The caller must provide an active transaction and is responsible
-    for committing or rolling back. Existing source records are
-    preserved and are not automatically updated.
-    """
+    """Stage approved inserts; caller owns commit and rollback."""
 
     if not apply:
         raise ValueError(
@@ -40,20 +37,34 @@ def import_approved_courts(
             "An active database transaction is required"
         )
 
-    seen = set()
+    if approvals is None:
+        raise ValueError("Approval evidence is required")
 
-    # Validate the entire batch before performing writes.
-    for candidate in candidates:
-        identity = (
-            candidate.source_name,
-            candidate.source_identifier,
+    approval_by_id = {}
+
+    for approval in approvals:
+        identifier = approval.source_identifier
+
+        if identifier in approval_by_id:
+            raise ValueError("Duplicate approval identity")
+
+        approval_by_id[identifier] = approval
+
+    candidate_ids = [
+        candidate.source_identifier
+        for candidate in candidates
+    ]
+
+    if len(candidate_ids) != len(set(candidate_ids)):
+        raise ValueError("Duplicate identity in import batch")
+
+    if set(candidate_ids) != set(approval_by_id):
+        raise ValueError(
+            "Approval identities do not match import candidates"
         )
 
-        if identity in seen:
-            raise ValueError("Duplicate identity in import batch")
-
-        seen.add(identity)
-
+    # Validate the entire batch before writing.
+    for candidate in candidates:
         if candidate.source_name != SOURCE_NAME:
             raise ValueError("Unexpected source namespace")
 
@@ -63,11 +74,17 @@ def import_approved_courts(
         if candidate.public_access is not True:
             raise ValueError("Public access is not approved")
 
+        approval = approval_by_id[candidate.source_identifier]
+
+        if approval.public_access is not True:
+            raise ValueError("Invalid public-access approval")
 
     inserted = 0
     unchanged = 0
 
     for candidate in candidates:
+        approval = approval_by_id[candidate.source_identifier]
+
         existing_source = db.scalar(
             select(CourtSource).where(
                 CourtSource.source_name == SOURCE_NAME,
@@ -77,6 +94,39 @@ def import_approved_courts(
         )
 
         if existing_source is not None:
+            existing_court = db.get(
+                Court,
+                existing_source.court_id,
+            )
+
+            if existing_court is None:
+                raise ValueError(
+                    "Existing source has no matching court"
+                )
+
+            if (
+                existing_court.name != candidate.name
+                or existing_court.address != candidate.address
+                or existing_court.number_of_courts
+                != candidate.number_of_courts
+                or existing_court.public_access is not True
+                or existing_court.reservation_required 
+                != candidate.reservation_required
+            ):
+                raise ValueError(
+                    "Existing court differs from approved source"
+                )
+
+            if (
+                existing_source.approval_evidence_url
+                != str(approval.evidence_url)
+                or existing_source.approval_verified_at
+                != approval.verified_at
+            ):
+                raise ValueError(
+                    "Existing approval provenance differs"
+                )
+
             unchanged += 1
             continue
 
@@ -95,9 +145,10 @@ def import_approved_courts(
             source_url=SOURCE_URL,
             source_type="open_data",
             last_verified_at=None,
+            approval_evidence_url=str(approval.evidence_url),
+            approval_verified_at=approval.verified_at,
         )
 
-        # Use explicit foreign-key association after flush.
         db.add(court)
         db.flush()
 
