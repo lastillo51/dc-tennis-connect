@@ -107,11 +107,13 @@ def import_approved_courts(
             if (
                 existing_court.name != candidate.name
                 or existing_court.address != candidate.address
-                or existing_court.number_of_courts
-                != candidate.number_of_courts
+                or existing_court.number_of_courts != candidate.number_of_courts
                 or existing_court.public_access is not True
-                or existing_court.reservation_required 
-                != candidate.reservation_required
+                or existing_court.reservation_required  != candidate.reservation_required
+                or existing_court.latitude != candidate.latitude
+                or existing_court.longitude != candidate.longitude
+
+
             ):
                 raise ValueError(
                     "Existing court differs from approved source"
@@ -133,6 +135,8 @@ def import_approved_courts(
         court = Court(
             name=candidate.name,
             address=candidate.address,
+            latitude=candidate.latitude,
+            longitude=candidate.longitude,
             number_of_courts=candidate.number_of_courts,
             public_access=True,
             availability_status="unknown",

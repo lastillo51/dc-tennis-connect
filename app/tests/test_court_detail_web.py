@@ -12,6 +12,8 @@ from app.api.services.court_service import get_all_courts
 from app.api.services.maps_service import build_google_maps_url
 from app.main import app
 
+from app.api.schemas.court import AvailabilityStatus
+
 pytestmark = pytest.mark.skipif(
     os.getenv("RUN_DB_TESTS") != "1",
     reason="Set RUN_DB_TESTS=1 for PostgreSQL-backed tests",
@@ -46,6 +48,30 @@ def test_court_detail_displays_availability_disclaimer(court_test_data):
     assert response.status_code == 200
     assert "do not guarantee physical court availability" in " ".join(response.text.split())
 
+def test_unknown_availability_is_explained(court_test_data):
+    """Unknown availability must display a clear explanation."""
+
+    court = first_court(court_test_data)
+
+    unknown_availability_court = court.model_copy(
+        update={"availability_status": court.availability_status.__class__.UNKNOWN}
+    )
+
+    with patch(
+        "app.web.routes.get_court_by_id",
+        return_value=unknown_availability_court,
+    ):
+        with TestClient(app) as client:
+            response = client.get(
+                f"/web/courts/{court.id}"
+            )
+
+    assert response.status_code == 200
+
+    normalized_html = " ".join(response.text.split())
+
+    assert "Availability classification" in normalized_html
+    assert "Availability not verified" in normalized_html
 
 def test_unknown_court_returns_404(court_test_data):
     with TestClient(app) as client:

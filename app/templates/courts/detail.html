@@ -38,9 +38,13 @@
 
                     <dt>Availability classification</dt>
                     <dd>
-                        {{ court.availability_status.value
-                           | replace("_", " ")
-                           | title }}
+                        {% if court.availability_status.value == "unknown" %}
+                            Availability not verified
+                        {% else %}
+                            {{ court.availability_status.value
+                            | replace("_", " ")
+                            | title }}
+                        {% endif %}
                     </dd>
 
                     <dt>Reservation required</dt>

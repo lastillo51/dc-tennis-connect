@@ -474,3 +474,73 @@ def test_database_rejects_duplicate_source_identity(db_session):
 
             db_session.add(duplicate)
             db_session.flush()
+
+def test_import_persists_coordinates(db_session):
+    candidate = make_candidate().model_copy(
+        update={
+            "latitude": 38.9,
+            "longitude": -77.0,
+        }
+    )
+    approval = make_approval(candidate)
+
+    with db_session.begin():
+        result = import_approved_courts(
+            db_session,
+            [candidate],
+            approvals=[approval],
+            apply=True,
+        )
+
+        assert result["inserted"] == 1
+
+        source = db_session.scalar(
+            select(CourtSource).where(
+                CourtSource.source_name == SOURCE_NAME,
+                CourtSource.source_identifier
+                == candidate.source_identifier,
+            )
+        )
+
+        assert source is not None
+
+        court = db_session.get(Court, source.court_id)
+
+        assert court is not None
+        assert court.latitude == 38.9
+        assert court.longitude == -77.0
+
+def test_changed_coordinates_require_review(db_session):
+    candidate = make_candidate().model_copy(
+        update={
+            "latitude": 38.9,
+            "longitude": -77.0,
+        }
+    )
+    approval = make_approval(candidate)
+
+    with db_session.begin():
+        import_approved_courts(
+            db_session,
+            [candidate],
+            approvals=[approval],
+            apply=True,
+        )
+
+        changed = candidate.model_copy(
+            update={
+                "latitude": 38.91,
+                "longitude": -77.01,
+            }
+        )
+
+        with pytest.raises(
+            ValueError,
+            match="Existing court differs",
+        ):
+            import_approved_courts(
+                db_session,
+                [changed],
+                approvals=[approval],
+                apply=True,
+            )
