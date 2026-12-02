@@ -9,8 +9,14 @@
         <h1>Explore tennis courts</h1>
 
         <p>
-            Browse sample tennis court information
+            Browse DPR-listed tennis facilities
             and find locations for your next game.
+        </p>
+
+        <p class="court-disclaimer">
+            Facility information is based on published source data.
+            Current access, operating hours, and physical
+            availability may not be verified.
         </p>
     </div>
 </section>
@@ -92,7 +98,7 @@
                         {% if court.public_access %}
                             Public court
                         {% else %}
-                            Access restrictions may apply
+                            Public access not verified or restricted
                         {% endif %}
                     </p>
 
