@@ -11,13 +11,17 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 INITIAL_REVISION = "70a0a04f5a58"
 SOURCE_IDENTIFIER_REVISION = "b83f1c2d9a60"
 NULLABLE_RESERVATION_REVISION = "61174a56cf41"
-EXPECTED_REVISION = "20f108aa0b87"
+APPROVAL_PROVENANCE_REVISION = "20f108aa0b87"
+SCHEDULING_REVISION = "08ee48828fdd"
+
+EXPECTED_REVISION = SCHEDULING_REVISION
 
 ALL_REVISIONS = (
     INITIAL_REVISION,
     SOURCE_IDENTIFIER_REVISION,
     NULLABLE_RESERVATION_REVISION,
-    EXPECTED_REVISION,
+    APPROVAL_PROVENANCE_REVISION,
+    SCHEDULING_REVISION,
 )
 
 
@@ -56,7 +60,7 @@ def test_initial_migration_has_no_parent():
 
 
 def test_source_identifier_migration_has_correct_parent():
-    """Source identity migration must follow the initial schema."""
+    """Source identity must follow the initial schema."""
 
     script = get_script_directory()
 
@@ -69,7 +73,7 @@ def test_source_identifier_migration_has_correct_parent():
 
 
 def test_nullable_reservation_migration_has_correct_parent():
-    """Nullable reservation migration must follow source identity."""
+    """Nullable reservation must follow source identity."""
 
     script = get_script_directory()
 
@@ -89,12 +93,30 @@ def test_approval_provenance_migration_has_correct_parent():
 
     script = get_script_directory()
 
-    revision = script.get_revision(EXPECTED_REVISION)
+    revision = script.get_revision(
+        APPROVAL_PROVENANCE_REVISION
+    )
 
     assert revision is not None
     assert (
         revision.down_revision
         == NULLABLE_RESERVATION_REVISION
+    )
+
+
+def test_scheduling_migration_has_correct_parent():
+    """Scheduling must follow approval provenance."""
+
+    script = get_script_directory()
+
+    revision = script.get_revision(
+        SCHEDULING_REVISION
+    )
+
+    assert revision is not None
+    assert (
+        revision.down_revision
+        == APPROVAL_PROVENANCE_REVISION
     )
 
 
@@ -137,7 +159,7 @@ def test_migration_files_are_in_versions_directory():
 
 
 def test_complete_migration_chain():
-    """All four revisions must form one linear history."""
+    """All five revisions must form one linear history."""
 
     script = get_script_directory()
 
@@ -152,8 +174,12 @@ def test_complete_migration_chain():
             SOURCE_IDENTIFIER_REVISION,
         ),
         (
-            EXPECTED_REVISION,
+            APPROVAL_PROVENANCE_REVISION,
             NULLABLE_RESERVATION_REVISION,
+        ),
+        (
+            SCHEDULING_REVISION,
+            APPROVAL_PROVENANCE_REVISION,
         ),
     )
 
@@ -162,6 +188,15 @@ def test_complete_migration_chain():
 
         assert revision is not None
         assert revision.down_revision == expected_parent
+
+    actual_revisions = tuple(
+        revision.revision
+        for revision in script.walk_revisions()
+    )
+
+    assert actual_revisions == tuple(
+        reversed(ALL_REVISIONS)
+    )
 
     assert script.get_current_head() == EXPECTED_REVISION
     assert script.get_heads() == [EXPECTED_REVISION]

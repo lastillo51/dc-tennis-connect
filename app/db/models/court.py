@@ -107,6 +107,11 @@ class Court(Base):
         cascade="all, delete-orphan",
     )
 
+    units: Mapped[list["CourtUnit"]] = relationship(
+        back_populates="court",
+        passive_deletes="all",
+    )
+
 
 class CourtSource(Base):
     __tablename__ = "court_sources"

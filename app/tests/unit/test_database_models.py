@@ -7,11 +7,15 @@ from app.db.models import Court, CourtSource
 
 
 def test_expected_tables_registered():
+    """Verify all expected application tables are registered."""
+
     assert set(Base.metadata.tables) == {
         "courts",
         "court_sources",
+        "court_units",
+        "players",
+        "community_bookings",
     }
-
 
 def test_court_table_name():
     assert Court.__tablename__ == "courts"
