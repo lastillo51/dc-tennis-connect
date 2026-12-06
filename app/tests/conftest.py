@@ -6,6 +6,9 @@ import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
+from app.tests.fixtures.scheduling import (
+    scheduling_data,
+)
 
 
 TEST_DATABASE_NAME = "dc_tennis_test"
