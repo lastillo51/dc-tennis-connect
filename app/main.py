@@ -5,6 +5,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
+from app.api.routes.auth import router as auth_router
 from app.api.routes.bookings import router as bookings_router
 from app.api.routes.courts import router as courts_router
 from app.api.routes.schedules import router as schedules_router
@@ -36,6 +37,7 @@ app.mount(
 app.include_router(courts_router)
 app.include_router(schedules_router)
 app.include_router(bookings_router)
+app.include_router(auth_router)
 
 
 # Server-rendered frontend routes.

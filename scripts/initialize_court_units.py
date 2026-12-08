@@ -15,7 +15,7 @@ ALLOWED_HOST = "127.0.0.1"
 ALLOWED_PORT = 5432
 ALLOWED_USER = "dc_tennis"
 
-EXPECTED_REVISION = "08ee48828fdd"
+EXPECTED_REVISION = "9da3b9ea089f"
 
 
 def verify_target(engine):

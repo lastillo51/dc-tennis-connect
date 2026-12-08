@@ -1,0 +1,395 @@
+/* Community scheduling and personal booking dashboard. */
+
+.scheduling-section {
+    padding: 2.5rem 0;
+    color: #172b22;
+}
+
+.schedule-breadcrumb {
+    margin-bottom: 1.5rem;
+    line-height: 1.8;
+}
+
+.schedule-heading {
+    margin-bottom: 1.75rem;
+}
+
+.schedule-heading h1 {
+    margin-bottom: 0.5rem;
+}
+
+.schedule-heading p {
+    line-height: 1.6;
+}
+
+.schedule-notice {
+    margin: 1.5rem 0;
+    padding: 1.25rem;
+    border: 1px solid #c7d9ce;
+    border-left: 4px solid #27804e;
+    border-radius: 8px;
+    background: #f1f7f3;
+    line-height: 1.6;
+}
+
+.schedule-notice p {
+    margin: 0.5rem 0;
+}
+
+.schedule-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+    margin: 1.5rem 0;
+}
+
+.schedule-panel {
+    min-width: 0;
+    padding: 1.5rem;
+    border: 1px solid #d8e0dc;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.schedule-panel h2 {
+    margin: 0 0 1rem;
+    font-size: 1.25rem;
+}
+
+.schedule-controls {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+}
+
+.schedule-field {
+    flex: 1 1 140px;
+    min-width: 0;
+}
+
+.schedule-field label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+
+.schedule-field input,
+.schedule-field select {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.65rem;
+    border: 1px solid #aebcb4;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #172b22;
+    font: inherit;
+}
+
+.schedule-help {
+    color: #52635a;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.schedule-message {
+    margin: 1rem 0;
+    color: #334e40;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.schedule-message:empty {
+    display: none;
+}
+
+.schedule-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 1rem 0;
+    font-size: 0.85rem;
+}
+
+.schedule-legend > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.schedule-legend span span {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 1px solid #aebcb4;
+    border-radius: 3px;
+}
+
+.legend-available {
+    background: #ffffff;
+}
+
+.legend-unavailable {
+    background: #e3e8e4;
+}
+
+.legend-selected {
+    background: #216844;
+}
+
+.schedule-slots {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(100px, 1fr)
+    );
+    gap: 0.75rem;
+}
+
+.schedule-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-height: 68px;
+    padding: 0.75rem 0.4rem;
+    border: 1px solid #aebcb4;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #216844;
+    font: inherit;
+    cursor: pointer;
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+}
+
+.schedule-slot strong {
+    font-size: 0.95rem;
+    white-space: nowrap;
+}
+
+.schedule-slot span {
+    font-size: 0.75rem;
+}
+
+.schedule-slot:not(:disabled):hover {
+    border-color: #27804e;
+    background: #e8f3ec;
+}
+
+.schedule-slot.slot-selected {
+    border-color: #216844;
+    background: #216844;
+    color: #ffffff;
+}
+
+.schedule-slot.slot-selected:not(:disabled):hover {
+    background: #174b31;
+}
+
+.schedule-slot.slot-unavailable {
+    background: #e3e8e4;
+    color: #52635a;
+    cursor: not-allowed;
+}
+
+.schedule-slot:disabled {
+    cursor: not-allowed;
+}
+
+.schedule-slot:disabled:not(.slot-unavailable) {
+    opacity: 0.7;
+}
+
+.booking-summary {
+    margin: 1.25rem 0;
+}
+
+.booking-summary dt {
+    margin-top: 0.9rem;
+    color: #52635a;
+    font-size: 0.85rem;
+}
+
+.booking-summary dd {
+    margin: 0.3rem 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+#confirm-booking {
+    width: 100%;
+    min-height: 44px;
+}
+
+#confirm-booking:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.dashboard-summary {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(150px, 1fr)
+    );
+    gap: 1rem;
+    margin: 1.5rem 0;
+}
+
+.dashboard-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.25rem;
+    border: 1px solid #d8e0dc;
+    border-radius: 10px;
+    background: #ffffff;
+}
+
+.dashboard-stat span {
+    color: #52635a;
+    font-size: 0.9rem;
+}
+
+.dashboard-stat strong {
+    color: #216844;
+    font-size: 2rem;
+}
+
+.dashboard-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 1.5rem 0;
+}
+
+.dashboard-section {
+    margin: 2rem 0;
+}
+
+.dashboard-section h2 {
+    margin-bottom: 1rem;
+}
+
+.booking-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(min(100%, 280px), 1fr)
+    );
+    gap: 1rem;
+}
+
+.booking-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.65rem;
+    padding: 1.25rem;
+    border: 1px solid #d8e0dc;
+    border-radius: 10px;
+    background: #ffffff;
+}
+
+.booking-card h3,
+.booking-card p {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.booking-status-confirmed {
+    color: #216844;
+    font-weight: 600;
+}
+
+.booking-status-other {
+    color: #52635a;
+    font-weight: 600;
+}
+
+.cancel-booking-button {
+    min-height: 44px;
+    margin-top: 0.5rem;
+    padding: 0.65rem 1rem;
+    border: 1px solid #b45353;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #9b3030;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.cancel-booking-button:not(:disabled):hover {
+    background: #fceeee;
+}
+
+.cancel-booking-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.scheduling-section button:focus-visible,
+.scheduling-section input:focus-visible,
+.scheduling-section select:focus-visible,
+.scheduling-section a:focus-visible {
+    outline: 3px solid #27804e;
+    outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+    .schedule-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .scheduling-section {
+        padding: 1.5rem 0;
+    }
+
+    .schedule-panel {
+        padding: 1rem;
+    }
+
+    .schedule-slots {
+        grid-template-columns: repeat(
+            auto-fit,
+            minmax(85px, 1fr)
+        );
+    }
+
+    .schedule-controls {
+        align-items: stretch;
+    }
+
+    .dashboard-actions {
+        flex-direction: column;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .schedule-slot {
+        transition: none;
+    }
+}
+
+/* Improve booking feedback visibility. */
+
+#booking-message:not(:empty) {
+    padding: 1rem;
+    margin: 1rem 0;
+    border: 1px solid #c7d9ce;
+    border-left: 4px solid #27804e;
+    border-radius: 8px;
+    background: #f1f7f3;
+    color: #172b22;
+    font-weight: 600;
+    line-height: 1.5;
+}

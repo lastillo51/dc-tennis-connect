@@ -8,12 +8,16 @@ from fastapi import (
     HTTPException,
     Path,
     status,
+    Response,
 )
 from sqlalchemy.orm import Session
 
 from app.api.dependencies.auth import (
     get_current_player_id,
+    require_csrf,
+    require_trusted_origin,
 )
+
 from app.api.schemas.scheduling import (
     BookingCreate,
     BookingResponse,
@@ -52,11 +56,14 @@ BookingId = Annotated[
     Path(gt=0),
 ]
 
-
 @router.post(
     "/",
     response_model=BookingResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[
+        Depends(require_csrf),
+        Depends(require_trusted_origin),
+    ],
 )
 def create_community_booking(
     request: BookingCreate,
@@ -108,8 +115,11 @@ def create_community_booking(
 def get_my_bookings(
     player_id: CurrentPlayerId,
     db: DbSession,
+    response: Response,
 ):
     """Retrieve the authenticated player's bookings."""
+
+    response.headers["Cache-Control"] = "no-store"
 
     try:
         return list_player_bookings(
@@ -123,10 +133,13 @@ def get_my_bookings(
             detail=str(exc),
         ) from exc
 
-
 @router.delete(
     "/{booking_id}",
     response_model=BookingResponse,
+    dependencies=[
+        Depends(require_csrf),
+        Depends(require_trusted_origin),
+    ],
 )
 def cancel_community_booking(
     booking_id: BookingId,

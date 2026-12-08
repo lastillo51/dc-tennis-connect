@@ -8,8 +8,15 @@ from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 
 from app.api.dependencies.auth import (
-    get_current_player_id,
+    get_current_session,
 )
+
+from fastapi import HTTPException
+
+from app.api.services.auth_service import (
+    AuthenticatedSession,
+)
+
 from app.db.models import CommunityBooking, Player
 from app.db.session import get_db
 from app.main import app
@@ -20,16 +27,31 @@ pytestmark = pytest.mark.skipif(
     reason="Set RUN_DB_TESTS=1 for PostgreSQL tests",
 )
 
-
 @pytest.fixture
-def scheduling_client(db_session, scheduling_data):
-    """Provide an isolated scheduling API test client."""
+def scheduling_client(
+    db_session,
+    scheduling_data,
+    monkeypatch,
+):
+    """Provide isolated scheduling API test identities."""
 
-    # Finish fixture setup at the session level.
-    # The outer test transaction remains active.
+    origin = "http://127.0.0.1:8000"
+
+    monkeypatch.setenv(
+        "AUTH_ALLOW_LOCAL_HTTP",
+        "1",
+    )
+
+    monkeypatch.setenv(
+        "AUTH_APPLICATION_ORIGIN",
+        origin,
+    )
+
     db_session.commit()
 
     identity = {"player_id": None}
+
+    test_csrf_token = "fictional-scheduling-csrf-token"
 
     original_overrides = (
         app.dependency_overrides.copy()
@@ -38,35 +60,54 @@ def scheduling_client(db_session, scheduling_data):
     def override_get_db():
         try:
             yield db_session
+
         finally:
-            # End any remaining read transaction.
             if db_session.in_transaction():
                 db_session.rollback()
 
-    def override_player():
-        return identity["player_id"]
+    def override_session():
+        if identity["player_id"] is None:
+            raise HTTPException(
+                status_code=401,
+                detail="Authentication required",
+            )
 
-    def authenticate(player_id):
-        identity["player_id"] = player_id
-
-        app.dependency_overrides[
-            get_current_player_id
-        ] = override_player
-
-    def anonymous():
-        identity["player_id"] = None
-
-        app.dependency_overrides.pop(
-            get_current_player_id,
-            None,
+        return AuthenticatedSession(
+            session_id=1,
+            player_id=identity["player_id"],
+            csrf_token=test_csrf_token,
         )
 
     app.dependency_overrides[get_db] = override_get_db
 
-    anonymous()
+    app.dependency_overrides[
+        get_current_session
+    ] = override_session
 
     try:
-        with TestClient(app) as client:
+        with TestClient(
+            app,
+            base_url=origin,
+        ) as client:
+            client.headers["Origin"] = origin
+
+            def authenticate(player_id):
+                identity["player_id"] = player_id
+
+                client.headers["X-CSRF-Token"] = (
+                    test_csrf_token
+                )
+
+            def anonymous():
+                identity["player_id"] = None
+
+                client.headers.pop(
+                    "X-CSRF-Token",
+                    None,
+                )
+
+            anonymous()
+
             yield client, authenticate, anonymous
 
     finally:

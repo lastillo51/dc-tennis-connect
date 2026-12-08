@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="auth-section">
+    <div class="container">
+
+        <div class="auth-card" id="account-page">
+
+            <h1>My account</h1>
+
+            <p
+                id="account-message"
+                class="auth-message"
+                role="status"
+                aria-live="polite"
+            >
+                Loading account information...
+            </p>
+
+            <noscript>
+                <p>
+                    JavaScript is required to view
+                    your account information.
+                </p>
+            </noscript>
+
+            <div id="account-information" hidden>
+
+                <dl class="account-details">
+
+                    <dt>Display name</dt>
+                    <dd id="account-display-name"></dd>
+
+                    <dt>Email address</dt>
+                    <dd id="account-email"></dd>
+
+                    <dt>Account status</dt>
+                    <dd id="account-status"></dd>
+
+                </dl>
+
+                <div class="auth-actions">
+
+                    <a
+                        href="/web/bookings"
+                        class="button button-primary"
+                    >
+                        My community bookings
+                    </a>
+
+                    <a
+                        href="/web/courts"
+                        class="button button-secondary"
+                    >
+                        Explore tennis courts
+                    </a>
+
+                    <button
+                        type="button"
+                        class="button button-secondary"
+                        id="account-logout"
+                    >
+                        Log out
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="auth-section">
+    <div class="container">
+
+        <div class="auth-card">
+
+            <p class="eyebrow">
+                DC Tennis Connect
+            </p>
+
+            <h1>Create your player account</h1>
+
+            <p class="auth-description">
+                Connect with local tennis players and
+                coordinate your next game.
+            </p>
+
+            <noscript>
+                <p class="auth-message">
+                    JavaScript is required to register.
+                </p>
+            </noscript>
+
+            <form id="register-form" method="post">
+
+                <div class="auth-field">
+                    <label for="display-name">
+                        Display name
+                    </label>
+
+                    <input
+                        type="text"
+                        id="display-name"
+                        name="display_name"
+                        autocomplete="nickname"
+                        maxlength="100"
+                        required
+                    >
+                </div>
+
+                <div class="auth-field">
+                    <label for="register-email">
+                        Email address
+                    </label>
+
+                    <input
+                        type="email"
+                        id="register-email"
+                        name="email"
+                        autocomplete="email"
+                        maxlength="254"
+                        required
+                    >
+                </div>
+
+                <div class="auth-field">
+                    <label for="register-password">
+                        Password
+                    </label>
+
+                    <input
+                        type="password"
+                        id="register-password"
+                        name="password"
+                        autocomplete="new-password"
+                        minlength="15"
+                        maxlength="128"
+                        aria-describedby="password-help"
+                        required
+                    >
+
+                    <p id="password-help" class="auth-help">
+                        Use at least 15 characters.
+                        A memorable passphrase is recommended.
+                    </p>
+                </div>
+
+                <div class="auth-field">
+                    <label for="confirm-password">
+                        Confirm password
+                    </label>
+
+                    <input
+                        type="password"
+                        id="confirm-password"
+                        name="confirm_password"
+                        autocomplete="new-password"
+                        minlength="15"
+                        maxlength="128"
+                        required
+                    >
+                </div>
+
+                <p
+                    id="register-message"
+                    class="auth-message"
+                    role="status"
+                    aria-live="polite"
+                ></p>
+
+                <button
+                    type="submit"
+                    class="button button-primary auth-submit"
+                    disabled
+                >
+                    Create account
+                </button>
+
+            </form>
+
+            <p class="auth-footer">
+                Already registered?
+                <a href="/web/login">Log in</a>
+            </p>
+
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

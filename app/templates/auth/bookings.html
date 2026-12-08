@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block extra_styles %}
+<link
+    rel="stylesheet"
+    href="/static/css/scheduling.css"
+>
+{% endblock %}
+
+{% block extra_scripts %}
+<script
+    src="/static/js/scheduling.js"
+    defer
+></script>
+{% endblock %}
+
+{% block content %}
+
+<section
+    class="scheduling-section"
+    id="bookings-page"
+>
+    <div class="container">
+
+        <header class="schedule-heading">
+            <p class="eyebrow">
+                Player dashboard
+            </p>
+
+            <h1>My community bookings</h1>
+
+            <p>
+                View and manage your tennis court sessions.
+            </p>
+        </header>
+
+        <noscript>
+            <p>
+                JavaScript is required to manage
+                your community bookings.
+            </p>
+        </noscript>
+
+        <div class="dashboard-summary">
+
+            <div class="dashboard-stat">
+                <span>Future bookings</span>
+
+                <strong id="future-booking-count">
+                    --
+                </strong>
+            </div>
+
+            <div class="dashboard-stat">
+                <span>Remaining booking capacity</span>
+
+                <strong id="remaining-booking-count">
+                    --
+                </strong>
+            </div>
+
+            <div class="dashboard-stat">
+                <span>Maximum future bookings</span>
+
+                <strong>3</strong>
+            </div>
+
+        </div>
+
+        <div class="dashboard-actions">
+
+            <a
+                href="/web/courts"
+                class="button button-primary"
+            >
+                Explore tennis courts
+            </a>
+
+            <button
+                type="button"
+                id="refresh-bookings"
+                class="button button-secondary"
+                disabled
+            >
+                Refresh bookings
+            </button>
+
+        </div>
+
+        <p
+            id="dashboard-message"
+            class="schedule-message"
+            role="status"
+            aria-live="polite"
+        >
+            Loading your bookings...
+        </p>
+
+        <section class="dashboard-section">
+
+            <h2>Upcoming bookings</h2>
+
+            <div
+                id="upcoming-bookings"
+                class="booking-grid"
+            ></div>
+
+        </section>
+
+        <section class="dashboard-section">
+
+            <h2>Booking history</h2>
+
+            <div
+                id="booking-history"
+                class="booking-grid"
+            ></div>
+
+        </section>
+
+        <div class="schedule-notice">
+            <p>
+                Community bookings do not guarantee
+                physical court availability.
+            </p>
+
+            <p>
+                Cancel bookings you no longer intend to use
+                so that other players can schedule those times.
+            </p>
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

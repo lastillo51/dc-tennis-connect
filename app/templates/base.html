@@ -15,18 +15,38 @@
         rel="stylesheet"
         href="{{ url_for('static', path='/css/styles.css') }}"
     >
+
+    <link
+        rel="stylesheet"
+        href="/static/css/auth.css"
+    >
+
+    {% block extra_styles %}{% endblock %}
+
+    <script
+        src="/static/js/auth.js"
+        defer
+    ></script>
+
+    {% block extra_scripts %}{% endblock %}
+
 </head>
 
 <body>
     <a class="skip-link" href="#main-content">
         Skip to main content
     </a>
+
     <header class="site-header">
         <div class="container header-content">
             <a class="brand" href="/web">
                 DC Tennis Connect
             </a>
-            <nav aria-label="Main navigation">
+
+            <nav
+                class="main-navigation"
+                aria-label="Main navigation"
+            >
                 <a
                     href="/web"
                     {% if request.url.path == "/web" %}
@@ -44,6 +64,61 @@
                 >
                     Courts
                 </a>
+
+                <div
+                    id="guest-navigation"
+                    class="auth-navigation"
+                >
+                    <a
+                        class="nav-primary"
+                        href="/web/register"
+                        {% if request.url.path == "/web/register" %}
+                        aria-current="page"
+                        {% endif %}
+                    >
+                        Register
+                    </a>
+
+                    <a
+                        href="/web/login"
+                        {% if request.url.path == "/web/login" %}
+                        aria-current="page"
+                        {% endif %}
+                    >
+                        Log in
+                    </a>
+                </div>
+
+                <div
+                    id="player-navigation"
+                    class="auth-navigation"
+                    hidden
+                >
+                    <a
+                        class="nav-primary"
+                        href="/web/account"
+                        {% if request.url.path == "/web/account" %}
+                        aria-current="page"
+                        {% endif %}
+                    >
+                        My account
+                    </a>
+                    <a
+                        href="/web/bookings"
+                        {% if request.url.path == "/web/bookings" %}
+                        aria-current="page"
+                        {% endif %}
+                    >
+                        My bookings
+                    </a>
+                    <button
+                        type="button"
+                        id="navigation-logout"
+                        class="button button-secondary"
+                    >
+                        Log out
+                    </button>
+                </div>
             </nav>
         </div>
     </header>
@@ -57,6 +132,7 @@
             <p>
                 DC Tennis Connect — Washington, D.C.
             </p>
+
             <p>
                 Court information does not guarantee physical availability.
             </p>

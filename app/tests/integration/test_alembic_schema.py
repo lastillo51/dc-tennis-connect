@@ -12,7 +12,7 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-EXPECTED_REVISION = "08ee48828fdd"
+EXPECTED_REVISION = "9da3b9ea089f"
 
 
 # ---------------------------------------------------------
@@ -50,7 +50,7 @@ def test_alembic_version_table_exists(db_engine):
 
 
 def test_expected_application_tables_exist(db_engine):
-    """Verify all five application tables exist."""
+    """Verify all expected application tables exist."""
 
     inspector = inspect(db_engine)
 
@@ -59,9 +59,10 @@ def test_expected_application_tables_exist(db_engine):
     assert {
         "courts",
         "court_sources",
-        "players",
         "court_units",
+        "players",
         "community_bookings",
+        "player_sessions",
     } <= tables
 
 
@@ -470,3 +471,177 @@ def test_booking_overlap_exclusion_constraint_exists(
     assert "WITH &&" in definition
     assert "[)" in definition
     assert "confirmed" in definition
+
+# ---------------------------------------------------------
+# Authentication session schema verification
+# ---------------------------------------------------------
+
+def test_player_session_columns_exist(db_engine):
+    """Verify the authentication session table columns."""
+
+    inspector = inspect(db_engine)
+
+    columns = {
+        column["name"]: column
+        for column in inspector.get_columns(
+            "player_sessions"
+        )
+    }
+
+    assert set(columns) == {
+        "id",
+        "player_id",
+        "token_digest",
+        "csrf_token",
+        "created_at",
+        "expires_at",
+        "revoked_at",
+    }
+
+
+def test_player_session_column_nullability(db_engine):
+    """Verify required and optional session fields."""
+
+    inspector = inspect(db_engine)
+
+    columns = {
+        column["name"]: column
+        for column in inspector.get_columns(
+            "player_sessions"
+        )
+    }
+
+    for name in (
+        "id",
+        "player_id",
+        "token_digest",
+        "csrf_token",
+        "created_at",
+        "expires_at",
+    ):
+        assert columns[name]["nullable"] is False
+
+    assert columns["revoked_at"]["nullable"] is True
+
+
+def test_player_session_token_column_types(db_engine):
+    """Verify session and CSRF token storage."""
+
+    from sqlalchemy import String
+
+    inspector = inspect(db_engine)
+
+    columns = {
+        column["name"]: column
+        for column in inspector.get_columns(
+            "player_sessions"
+        )
+    }
+
+    digest_type = columns["token_digest"]["type"]
+    csrf_type = columns["csrf_token"]["type"]
+
+    assert isinstance(digest_type, String)
+    assert isinstance(csrf_type, String)
+
+    assert digest_type.length == 64
+    assert csrf_type.length == 128
+
+
+def test_player_session_timestamp_types(db_engine):
+    """Verify timezone-aware session timestamps."""
+
+    from sqlalchemy import DateTime
+
+    inspector = inspect(db_engine)
+
+    columns = {
+        column["name"]: column
+        for column in inspector.get_columns(
+            "player_sessions"
+        )
+    }
+
+    for name in (
+        "created_at",
+        "expires_at",
+        "revoked_at",
+    ):
+        column_type = columns[name]["type"]
+
+        assert isinstance(column_type, DateTime)
+        assert column_type.timezone is True
+
+
+def test_player_session_foreign_key_exists(db_engine):
+    """Verify sessions reference existing players."""
+
+    inspector = inspect(db_engine)
+
+    foreign_keys = inspector.get_foreign_keys(
+        "player_sessions"
+    )
+
+    assert any(
+        key["referred_table"] == "players"
+        and key["constrained_columns"] == ["player_id"]
+        and key["referred_columns"] == ["id"]
+        and key.get("options", {}).get("ondelete")
+        == "CASCADE"
+        for key in foreign_keys
+    )
+
+
+def test_player_session_digest_unique_constraint(db_engine):
+    """Verify session token digests must be unique."""
+
+    inspector = inspect(db_engine)
+
+    constraints = inspector.get_unique_constraints(
+        "player_sessions"
+    )
+
+    assert any(
+        constraint["name"]
+        == "uq_player_sessions_token_digest"
+        and constraint["column_names"]
+        == ["token_digest"]
+        for constraint in constraints
+    )
+
+
+def test_player_session_check_constraints_exist(db_engine):
+    """Verify session integrity constraints."""
+
+    inspector = inspect(db_engine)
+
+    constraints = {
+        constraint["name"]
+        for constraint in inspector.get_check_constraints(
+            "player_sessions"
+        )
+    }
+
+    assert {
+        "ck_player_sessions_digest_length",
+        "ck_player_sessions_expiration",
+        "ck_player_sessions_revocation",
+    } <= constraints
+
+
+def test_player_session_indexes_exist(db_engine):
+    """Verify session lookup and expiration indexes."""
+
+    inspector = inspect(db_engine)
+
+    indexes = {
+        index["name"]
+        for index in inspector.get_indexes(
+            "player_sessions"
+        )
+    }
+
+    assert {
+        "ix_player_sessions_player_id",
+        "ix_player_sessions_expires_at",
+    } <= indexes

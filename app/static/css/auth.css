@@ -1,0 +1,286 @@
+/* Player authentication and account pages. */
+
+[hidden] {
+    display: none !important;
+}
+
+.auth-section {
+    padding: 3rem 1rem;
+}
+
+.auth-card {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 2rem;
+    border: 1px solid #d8e0dc;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #172b22;
+}
+
+.auth-card h1 {
+    margin-bottom: 0.75rem;
+    line-height: 1.25;
+}
+
+.auth-description {
+    margin-bottom: 1.75rem;
+    color: #52635a;
+    line-height: 1.6;
+}
+
+.auth-field {
+    margin-bottom: 1.25rem;
+}
+
+.auth-field label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-weight: 600;
+}
+
+.auth-field input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.75rem;
+    border: 1px solid #aebcb4;
+    border-radius: 6px;
+    font: inherit;
+    color: #172b22;
+    background: #ffffff;
+}
+
+.auth-field input:focus-visible {
+    outline: 3px solid #27804e;
+    outline-offset: 2px;
+}
+
+.auth-help {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    color: #52635a;
+    line-height: 1.5;
+}
+
+.auth-message {
+    margin: 1rem 0;
+    color: #334e40;
+    line-height: 1.5;
+}
+
+.auth-message:empty {
+    display: none;
+}
+
+.auth-submit {
+    width: 100%;
+    min-height: 44px;
+    cursor: pointer;
+}
+
+.auth-submit:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+
+.auth-footer {
+    margin-top: 1.5rem;
+    text-align: center;
+}
+
+.account-details {
+    margin: 1.5rem 0;
+}
+
+.account-details dt {
+    margin-top: 1rem;
+    font-weight: 600;
+}
+
+.account-details dd {
+    margin: 0.35rem 0 0;
+    overflow-wrap: anywhere;
+}
+
+.auth-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+.auth-navigation {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+}
+
+.auth-navigation button {
+    font: inherit;
+    cursor: pointer;
+}
+
+@media (max-width: 600px) {
+    .auth-section {
+        padding: 1.5rem 0.75rem;
+    }
+
+    .auth-card {
+        padding: 1.25rem;
+    }
+}
+
+/* --------------------------------------------------
+   Main navigation improvements
+   -------------------------------------------------- */
+
+.site-header .header-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+}
+
+.site-header .main-navigation {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.site-header .auth-navigation {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+/* Separate the authentication controls. */
+
+.site-header .auth-navigation {
+    margin-left: 0.5rem;
+    padding-left: 1.25rem;
+    border-left: 1px solid #cbd5cf;
+}
+
+/* Shared navigation button appearance. */
+
+.site-header .main-navigation a,
+.site-header .main-navigation button {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.65rem 1.15rem;
+    margin: 0;
+    border: 1px solid #c7d9ce;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #216844;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.4;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease;
+}
+
+/* Hover effects. */
+
+.site-header .main-navigation a:hover,
+.site-header .main-navigation button:hover {
+    background: #e8f3ec;
+    border-color: #27804e;
+    color: #174b31;
+}
+
+/* Currently selected page. */
+
+.site-header .main-navigation a[aria-current="page"] {
+    background: #e0ede4;
+    border-color: #27804e;
+    color: #174b31;
+}
+
+/* Primary authentication navigation buttons. */
+
+.site-header .main-navigation a.nav-primary {
+    background: #216844;
+    border-color: #216844;
+    color: #ffffff;
+}
+
+.site-header .main-navigation a.nav-primary:hover {
+    background: #174b31;
+    border-color: #174b31;
+    color: #ffffff;
+}
+
+.site-header .main-navigation
+a.nav-primary[aria-current="page"] {
+    background: #174b31;
+    border-color: #174b31;
+    color: #ffffff;
+}
+
+/* Accessible keyboard navigation. */
+
+.site-header .main-navigation a:focus-visible,
+.site-header .main-navigation button:focus-visible {
+    outline: 3px solid #27804e;
+    outline-offset: 3px;
+}
+
+/* Disabled navigation buttons. */
+
+.site-header .main-navigation button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+/* Responsive navigation layout. */
+
+@media (max-width: 768px) {
+    .site-header .header-content {
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .site-header .main-navigation {
+        justify-content: center;
+        gap: 0.65rem;
+        width: 100%;
+    }
+
+    .site-header .auth-navigation {
+        justify-content: center;
+        gap: 0.65rem;
+        margin-left: 0;
+        padding-left: 0;
+        border-left: none;
+    }
+
+    .site-header .main-navigation a,
+    .site-header .main-navigation button {
+        padding: 0.65rem 0.9rem;
+    }
+}
+
+/* Respect reduced-motion accessibility preferences. */
+
+@media (prefers-reduced-motion: reduce) {
+    .site-header .main-navigation a,
+    .site-header .main-navigation button {
+        transition: none;
+    }
+}

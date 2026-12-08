@@ -19,7 +19,7 @@ def make_engine(
     user="dc_tennis",
     connected_database="dc_tennis_connect",
     connected_user="dc_tennis",
-    revision="08ee48828fdd",
+    revision="9da3b9ea089f",
 ):
     """Create a mocked PostgreSQL engine."""
 
@@ -122,7 +122,7 @@ def test_connected_user_mismatch_rejected():
 
 def test_outdated_revision_rejected():
     engine = make_engine(
-        revision="20f108aa0b87"
+        revision="08ee48828fdd"
     )
 
     with pytest.raises(

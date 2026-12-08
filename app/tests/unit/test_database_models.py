@@ -15,6 +15,7 @@ def test_expected_tables_registered():
         "court_units",
         "players",
         "community_bookings",
+        "player_sessions",
     }
 
 def test_court_table_name():
