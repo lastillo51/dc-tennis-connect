@@ -220,3 +220,83 @@ def personal_bookings_page(request: Request):
     response.headers["Cache-Control"] = "no-store"
 
     return response
+
+
+@router.get(
+    "/profile",
+    response_class=HTMLResponse,
+    include_in_schema=False,
+)
+def player_profile_page(request: Request):
+    """Render the authenticated player profile interface."""
+
+    return templates.TemplateResponse(
+        request=request,
+        name="players/profile.html",
+        context={
+            "page_title": "My Tennis Profile",
+        },
+        headers={
+            "Cache-Control": "no-store",
+        },
+    )
+
+
+@router.get(
+    "/players",
+    response_class=HTMLResponse,
+    include_in_schema=False,
+)
+def player_discovery_page(request: Request):
+    """Render the player discovery interface."""
+
+    return templates.TemplateResponse(
+        request=request,
+        name="players/discover.html",
+        context={
+            "page_title": "Find Players",
+        },
+        headers={
+            "Cache-Control": "no-store",
+        },
+    )
+
+
+@router.get(
+    "/matches/invite",
+    response_class=HTMLResponse,
+    include_in_schema=False,
+)
+def match_invitation_page(request: Request):
+    """Render the match invitation interface."""
+
+    return templates.TemplateResponse(
+        request=request,
+        name="matches/invite.html",
+        context={
+            "page_title": "Send Match Invitation",
+        },
+        headers={
+            "Cache-Control": "no-store",
+        },
+    )
+
+
+@router.get(
+    "/matches",
+    response_class=HTMLResponse,
+    include_in_schema=False,
+)
+def match_dashboard_page(request: Request):
+    """Render the personal match dashboard."""
+
+    return templates.TemplateResponse(
+        request=request,
+        name="matches/dashboard.html",
+        context={
+            "page_title": "My Matches",
+        },
+        headers={
+            "Cache-Control": "no-store",
+        },
+    )

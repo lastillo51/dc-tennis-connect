@@ -11,6 +11,13 @@ from app.api.routes.courts import router as courts_router
 from app.api.routes.schedules import router as schedules_router
 from app.web.routes import router as web_router
 
+from app.api.routes.players import (
+    router as players_router,
+)
+
+from app.api.routes.matches import (
+    router as matches_router,
+)
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -38,7 +45,8 @@ app.include_router(courts_router)
 app.include_router(schedules_router)
 app.include_router(bookings_router)
 app.include_router(auth_router)
-
+app.include_router(players_router)
+app.include_router(matches_router)
 
 # Server-rendered frontend routes.
 app.include_router(web_router)

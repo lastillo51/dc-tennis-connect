@@ -30,6 +30,16 @@
 
     {% block extra_scripts %}{% endblock %}
 
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', path='/css/players.css') }}"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', path='/css/matches.css') }}"
+    >
+
 </head>
 
 <body>
@@ -103,6 +113,25 @@
                     >
                         My account
                     </a>
+
+                    <a
+                        href="/web/players"
+                        {% if request.url.path == "/web/players" %}
+                        aria-current="page"
+                        {% endif %}
+                    >
+                        Find players
+                    </a>
+
+                    <a
+                        href="/web/profile"
+                        {% if request.url.path == "/web/profile" %}
+                        aria-current="page"
+                        {% endif %}
+                    >
+                        My profile
+                    </a>
+
                     <a
                         href="/web/bookings"
                         {% if request.url.path == "/web/bookings" %}
@@ -111,6 +140,17 @@
                     >
                         My bookings
                     </a>
+
+                    <a
+                        href="/web/matches"
+                        {% if request.url.path == "/web/matches"
+                            or request.url.path == "/web/matches/invite" %}
+                        aria-current="page"
+                        {% endif %}
+                    >
+                        My matches
+                    </a>
+
                     <button
                         type="button"
                         id="navigation-logout"

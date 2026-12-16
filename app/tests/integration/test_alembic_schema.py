@@ -12,7 +12,7 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-EXPECTED_REVISION = "9da3b9ea089f"
+EXPECTED_REVISION = "97e9fa1b8428"
 
 
 # ---------------------------------------------------------
@@ -50,7 +50,7 @@ def test_alembic_version_table_exists(db_engine):
 
 
 def test_expected_application_tables_exist(db_engine):
-    """Verify all expected application tables exist."""
+    """Verify the expected application tables exist."""
 
     inspector = inspect(db_engine)
 
@@ -63,6 +63,8 @@ def test_expected_application_tables_exist(db_engine):
         "players",
         "community_bookings",
         "player_sessions",
+        "player_profiles",
+        "match_requests",
     } <= tables
 
 

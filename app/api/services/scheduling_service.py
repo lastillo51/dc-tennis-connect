@@ -28,6 +28,27 @@ from app.db.models import (
     Player,
 )
 
+from app.api.services.player_locks import (
+    PlayerLockError,
+    lock_players,
+)
+
+from app.api.services.player_commitments import (
+    has_match_conflict,
+)
+
+from app.api.services.match_lifecycle import (
+    ACTIVE_STATUSES,
+    apply_lifecycle_transition,
+)
+
+from app.db.models import (
+    CommunityBooking,
+    Court,
+    CourtUnit,
+    MatchRequest,
+    Player,
+)
 
 class SchedulingError(Exception):
     """Base scheduling service error."""
@@ -60,19 +81,18 @@ def lock_player(
 ) -> Player:
     """Serialize scheduling changes for an individual player."""
 
-    player = db.scalar(
-        select(Player)
-        .where(Player.id == player_id)
-        .with_for_update()
-        .execution_options(populate_existing=True)
-    )
-
-    if player is None or not player.is_active:
-        raise SchedulingForbidden(
-            "Active player account required"
+    try:
+        players = lock_players(
+            db,
+            [player_id],
         )
 
-    return player
+    except PlayerLockError as exc:
+        raise SchedulingForbidden(
+            "Active player account required"
+        ) from exc
+
+    return players[player_id]
 
 
 def list_court_units(
@@ -279,6 +299,16 @@ def create_booking(
             "Maximum future booking limit reached"
         )
 
+    if has_match_conflict(
+        db,
+        player_id=player_id,
+        starts_at=start,
+        ends_at=end,
+    ):
+        raise SchedulingConflict(
+            "Player already has an overlapping accepted match"
+        )
+
     # Prevent overlapping bookings for the same player,
     # including bookings on different court units.
     personal_conflict = db.scalar(
@@ -387,16 +417,34 @@ def cancel_booking(
     booking_id: int,
     now: datetime | None = None,
 ) -> BookingResponse:
-    """Cancel an owned booking before its start time."""
+    """Cancel an owned booking and associated active matches."""
 
     require_transaction(db)
 
+    # Every match mutation involving this booking
+    # also locks its owner.
     lock_player(db, player_id)
+
+    # Check ownership before acquiring the booking lock.
+    owner_id = db.scalar(
+        select(CommunityBooking.player_id).where(
+            CommunityBooking.id == booking_id
+        )
+    )
+
+    if owner_id is None:
+        raise SchedulingNotFound("Booking not found")
+
+    if owner_id != player_id:
+        raise SchedulingForbidden(
+            "Booking belongs to another player"
+        )
 
     booking = db.scalar(
         select(CommunityBooking)
         .where(
-            CommunityBooking.id == booking_id
+            CommunityBooking.id == booking_id,
+            CommunityBooking.player_id == player_id,
         )
         .with_for_update()
         .execution_options(populate_existing=True)
@@ -404,11 +452,6 @@ def cancel_booking(
 
     if booking is None:
         raise SchedulingNotFound("Booking not found")
-
-    if booking.player_id != player_id:
-        raise SchedulingForbidden(
-            "Booking belongs to another player"
-        )
 
     if booking.status == "cancelled":
         return BookingResponse.model_validate(booking)
@@ -421,8 +464,36 @@ def cancel_booking(
             "Booking has already started"
         )
 
+    matches = db.scalars(
+        select(MatchRequest)
+        .where(
+            MatchRequest.booking_id == booking.id,
+            MatchRequest.status.in_(ACTIVE_STATUSES),
+        )
+        .order_by(MatchRequest.id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    ).all()
+
+    # Recognize invitations that had already expired
+    # before the booking was cancelled.
+    for match in matches:
+        apply_lifecycle_transition(
+            match,
+            booking,
+            now=now,
+        )
+
     booking.status = "cancelled"
     booking.cancelled_at = now
+
+    # Cancel remaining active invitations atomically.
+    for match in matches:
+        apply_lifecycle_transition(
+            match,
+            booking,
+            now=now,
+        )
 
     db.flush()
     db.refresh(booking)

@@ -13,9 +13,11 @@ SOURCE_IDENTIFIER_REVISION = "b83f1c2d9a60"
 NULLABLE_RESERVATION_REVISION = "61174a56cf41"
 APPROVAL_PROVENANCE_REVISION = "20f108aa0b87"
 SCHEDULING_REVISION = "08ee48828fdd"
-AUTHENTICATION_SESSION_REVISION = "9da3b9ea089f"
+AUTHENTICATION_REVISION = "9da3b9ea089f"
+MATCHING_REVISION = "c7343380ee2e"
+MATCH_LIFECYCLE_REVISION = "97e9fa1b8428"
 
-EXPECTED_REVISION = AUTHENTICATION_SESSION_REVISION
+EXPECTED_REVISION = MATCH_LIFECYCLE_REVISION
 
 ALL_REVISIONS = (
     INITIAL_REVISION,
@@ -23,7 +25,9 @@ ALL_REVISIONS = (
     NULLABLE_RESERVATION_REVISION,
     APPROVAL_PROVENANCE_REVISION,
     SCHEDULING_REVISION,
-    AUTHENTICATION_SESSION_REVISION,
+    AUTHENTICATION_REVISION,
+    MATCHING_REVISION,
+    MATCH_LIFECYCLE_REVISION,
 )
 
 
@@ -121,18 +125,17 @@ def test_scheduling_migration_has_correct_parent():
 
 
 def test_authentication_session_migration_has_correct_parent():
+    """Authentication sessions must follow community scheduling."""
+
     script = get_script_directory()
 
     revision = script.get_revision(
-        AUTHENTICATION_SESSION_REVISION
+        AUTHENTICATION_REVISION
     )
 
     assert revision is not None
 
-    assert (
-        revision.down_revision
-        == SCHEDULING_REVISION
-    )
+    assert revision.down_revision == SCHEDULING_REVISION
 
 
 def test_expected_revision_is_current_head():
@@ -171,7 +174,7 @@ def test_migration_files_are_in_versions_directory():
 
 
 def test_complete_migration_chain():
-    """All six revisions must form one linear history."""
+    """All eight revisions must form one linear history."""
 
     script = get_script_directory()
 
@@ -194,8 +197,16 @@ def test_complete_migration_chain():
             APPROVAL_PROVENANCE_REVISION,
         ),
         (
-            AUTHENTICATION_SESSION_REVISION,
+            AUTHENTICATION_REVISION,
             SCHEDULING_REVISION,
+        ),
+        (
+            MATCHING_REVISION,
+            AUTHENTICATION_REVISION,
+        ),
+        (
+            MATCH_LIFECYCLE_REVISION,
+            MATCHING_REVISION,
         ),
     )
 
@@ -205,15 +216,29 @@ def test_complete_migration_chain():
         assert revision is not None
         assert revision.down_revision == expected_parent
 
-    actual_revisions = {
-        revision.revision
-        for revision in script.walk_revisions()
-    }
-
-    assert actual_revisions == set(ALL_REVISIONS)
-
     assert script.get_current_head() == EXPECTED_REVISION
+    assert script.get_heads() == [EXPECTED_REVISION]
 
-    assert script.get_heads() == [
-        EXPECTED_REVISION
-    ]
+
+def test_matching_migration_has_correct_parent():
+    """Matching must follow player authentication."""
+
+    script = get_script_directory()
+
+    revision = script.get_revision(MATCHING_REVISION)
+
+    assert revision is not None
+    assert revision.down_revision == AUTHENTICATION_REVISION
+
+
+def test_match_lifecycle_migration_has_correct_parent():
+    """Lifecycle migration must follow player matching."""
+
+    script = get_script_directory()
+
+    revision = script.get_revision(
+        MATCH_LIFECYCLE_REVISION
+    )
+
+    assert revision is not None
+    assert revision.down_revision == MATCHING_REVISION

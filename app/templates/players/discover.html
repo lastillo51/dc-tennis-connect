@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section
+    class="container player-page"
+    id="player-discovery-page"
+>
+    <div class="player-page-heading">
+        <p class="player-eyebrow">Player community</p>
+
+        <h1>Find a hitting partner</h1>
+
+        <p>
+            Discover other tennis players in Washington, D.C.
+        </p>
+
+        <a
+            href="/web/profile"
+            class="player-button player-button-secondary"
+        >
+            My tennis profile
+        </a>
+    </div>
+
+    <noscript>
+        <p class="player-alert player-alert-error">
+            JavaScript is required to discover players.
+        </p>
+    </noscript>
+
+    <form
+        id="player-filter-form"
+        class="player-panel player-filter-panel"
+    >
+        <fieldset id="player-filter-fields" disabled>
+            <legend>Filter players</legend>
+
+            <div class="player-form-grid">
+                <div class="player-field">
+                    <label for="filter-skill">
+                        Skill level
+                    </label>
+
+                    <select id="filter-skill">
+                        <option value="">All skill levels</option>
+                        <option value="beginner">Beginner</option>
+                        <option value="intermediate">
+                            Intermediate
+                        </option>
+                        <option value="advanced">Advanced</option>
+                    </select>
+                </div>
+
+                <div class="player-field">
+                    <label for="filter-preference">
+                        Playing preference
+                    </label>
+
+                    <select id="filter-preference">
+                        <option value="">All preferences</option>
+                        <option value="singles">Singles</option>
+                        <option value="doubles">Doubles</option>
+                        <option value="practice">Practice</option>
+                        <option value="any">Any</option>
+                    </select>
+                </div>
+
+                <div class="player-field">
+                    <label for="player-page-size">
+                        Results per page
+                    </label>
+
+                    <select id="player-page-size">
+                        <option value="10">10</option>
+                        <option value="20" selected>20</option>
+                        <option value="50">50</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="player-actions">
+                <button
+                    type="submit"
+                    class="player-button player-button-primary"
+                >
+                    Apply filters
+                </button>
+
+                <button
+                    type="button"
+                    id="reset-player-filters"
+                    class="player-button player-button-secondary"
+                >
+                    Reset filters
+                </button>
+            </div>
+        </fieldset>
+    </form>
+
+    <div
+        id="discovery-status"
+        class="player-alert"
+        role="status"
+        aria-live="polite"
+    >
+        Loading players...
+    </div>
+
+    <div
+        id="player-results"
+        class="player-results"
+        aria-label="Player discovery results"
+        aria-busy="true"
+    ></div>
+
+    <nav
+        class="player-pagination"
+        aria-label="Player results pagination"
+    >
+        <button
+            type="button"
+            id="previous-player-page"
+            class="player-button player-button-secondary"
+            disabled
+        >
+            Previous
+        </button>
+
+        <span id="player-page-summary" aria-live="polite">
+            Page 1
+        </span>
+
+        <button
+            type="button"
+            id="next-player-page"
+            class="player-button player-button-secondary"
+            disabled
+        >
+            Next
+        </button>
+    </nav>
+</section>
+
+<script
+    src="{{ url_for('static', path='/js/players.js') }}"
+    defer
+></script>
+{% endblock %}

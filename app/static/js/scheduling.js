@@ -200,6 +200,18 @@
                 );
             }
 
+            if (
+                detail.includes(
+                    "player already has an overlapping accepted match"
+                )
+            ) {
+                return (
+                    "You already have an accepted tennis match " +
+                    "during this time. Choose a different time " +
+                    "or cancel the existing match."
+                );
+            }
+
             if (detail.includes("player already")) {
                 return (
                     "You already have an overlapping booking."
@@ -224,6 +236,7 @@
 
         return "The booking operation could not be completed.";
     }
+
 
     function initializeSchedule() {
         const page = $("schedule-page");

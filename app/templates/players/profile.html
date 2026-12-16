@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section
+    class="container player-page"
+    id="player-profile-page"
+>
+    <div class="player-page-heading">
+        <p class="player-eyebrow">Player community</p>
+
+        <h1>My tennis profile</h1>
+
+        <p>
+            Tell other tennis players about your playing
+            style and availability.
+        </p>
+
+        <a class="player-button player-button-secondary"
+           href="/web/players">
+            Find players
+        </a>
+    </div>
+
+    <noscript>
+        <p class="player-alert player-alert-error">
+            JavaScript is required to manage your tennis profile.
+        </p>
+    </noscript>
+
+    <div
+        id="profile-status"
+        class="player-alert"
+        role="status"
+        aria-live="polite"
+    >
+        Loading your profile...
+    </div>
+
+    <form id="player-profile-form" class="player-panel">
+        <fieldset id="profile-fields" disabled>
+            <legend>Your tennis preferences</legend>
+
+            <div class="player-form-grid">
+                <div class="player-field">
+                    <label for="skill-level">
+                        Skill level
+                    </label>
+
+                    <select id="skill-level" required>
+                        <option value="">Select skill level</option>
+                        <option value="beginner">Beginner</option>
+                        <option value="intermediate">
+                            Intermediate
+                        </option>
+                        <option value="advanced">Advanced</option>
+                    </select>
+                </div>
+
+                <div class="player-field">
+                    <label for="playing-preference">
+                        Playing preference
+                    </label>
+
+                    <select id="playing-preference" required>
+                        <option value="">Select preference</option>
+                        <option value="singles">Singles</option>
+                        <option value="doubles">Doubles</option>
+                        <option value="practice">Practice</option>
+                        <option value="any">Any</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="player-field">
+                <label for="availability-description">
+                    General availability
+                </label>
+
+                <input
+                    type="text"
+                    id="availability-description"
+                    maxlength="200"
+                    placeholder="Example: Weekend mornings"
+                    aria-describedby="availability-count"
+                >
+
+                <small id="availability-count">
+                    0 / 200 characters
+                </small>
+            </div>
+
+            <div class="player-field">
+                <label for="player-bio">
+                    About me
+                </label>
+
+                <textarea
+                    id="player-bio"
+                    rows="5"
+                    maxlength="500"
+                    placeholder="Tell other players about your tennis interests."
+                    aria-describedby="bio-count"
+                ></textarea>
+
+                <small id="bio-count">
+                    0 / 500 characters
+                </small>
+            </div>
+
+            <div class="player-privacy-panel">
+                <h2>Profile visibility</h2>
+
+                <label class="player-checkbox">
+                    <input
+                        type="checkbox"
+                        id="profile-discoverable"
+                        aria-describedby="privacy-description"
+                    >
+
+                    Make my profile discoverable
+                </label>
+
+                <p id="privacy-description">
+                    Your profile is private by default.
+                </p>
+
+                <p class="player-muted">
+                    Discoverable profiles can be viewed by
+                    other registered players. Avoid including
+                    your phone number, home address or other
+                    sensitive personal information.
+                </p>
+            </div>
+
+            <div class="player-actions">
+                <button
+                    type="submit"
+                    id="save-profile-button"
+                    class="player-button player-button-primary"
+                >
+                    Save tennis profile
+                </button>
+            </div>
+        </fieldset>
+    </form>
+</section>
+
+<script
+    src="{{ url_for('static', path='/js/players.js') }}"
+    defer
+></script>
+{% endblock %}

@@ -1,0 +1,212 @@
+.match-page [hidden] {
+    display: none !important;
+}
+
+.match-recipient-panel h2 {
+    margin-top: 0;
+    font-size: 1.1rem;
+}
+
+#invitation-recipient-name {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 0.35rem;
+    overflow-wrap: anywhere;
+}
+
+.match-notice {
+    padding: 1rem;
+    margin: 1rem 0;
+    border: 1px solid var(--player-border);
+    border-radius: 10px;
+    background: var(--player-green-light);
+}
+
+.match-notice p {
+    margin: 0.65rem 0 0;
+}
+
+.match-results {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    margin: 1.5rem 0;
+}
+
+.match-card {
+    min-width: 0;
+    padding: 1.5rem;
+    border: 1px solid var(--player-border);
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 3px 12px rgb(0 0 0 / 4%);
+    overflow-wrap: anywhere;
+}
+
+.match-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.match-player-name {
+    font-size: 1.25rem;
+    margin: 0;
+}
+
+.match-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 0.75rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.match-status-pending {
+    background: #fff6df;
+    color: #805500;
+    border-color: #e6cb89;
+}
+
+.match-status-accepted,
+.match-status-completed {
+    background: #eaf6ee;
+    color: #216844;
+    border-color: #b4d6bf;
+}
+
+.match-status-cancelled {
+    background: #fff0f0;
+    color: #8a2525;
+    border-color: #e6b8b8;
+}
+
+.match-status-declined,
+.match-status-expired,
+.match-status-unknown {
+    background: #f1f5f9;
+    color: #475569;
+    border-color: #cbd5e1;
+}
+
+.match-preference {
+    color: var(--player-green);
+    font-weight: 600;
+}
+
+.match-message {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+}
+
+.match-booking-details {
+    background: var(--player-green-light);
+    border: 1px solid var(--player-border);
+    border-radius: 10px;
+    padding: 1rem;
+    margin: 1rem 0;
+}
+
+.match-booking-details h3 {
+    margin: 0 0 0.75rem;
+    font-size: 1rem;
+}
+
+.match-booking-details p {
+    margin: 0.35rem 0;
+}
+
+.match-court-name {
+    font-weight: 700;
+}
+
+.match-unscheduled {
+    color: var(--player-muted);
+    padding: 0.75rem;
+    background: #f5f8f5;
+    border-radius: 8px;
+}
+
+.match-association {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding-top: 1rem;
+    margin-top: 1.25rem;
+    border-top: 1px solid var(--player-border);
+}
+
+.match-association label {
+    font-weight: 600;
+}
+
+.match-association select {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-height: 44px;
+    padding: 0.7rem;
+    border: 1px solid #a9bdb0;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--player-text);
+    font: inherit;
+}
+
+.match-association select:focus-visible {
+    outline: 3px solid #438a5f;
+    outline-offset: 3px;
+}
+
+.match-help {
+    margin-top: 2rem;
+}
+
+.match-help h2 {
+    font-size: 1.1rem;
+    margin-top: 0;
+}
+
+.match-help dt {
+    font-weight: 700;
+    margin-top: 0.85rem;
+}
+
+.match-help dd {
+    margin: 0.25rem 0 0.5rem;
+    color: var(--player-muted);
+}
+
+@media (min-width: 1000px) {
+    .match-results {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+        align-items: start;
+    }
+}
+
+@media (max-width: 720px) {
+    .match-card {
+        padding: 1rem;
+    }
+
+    .match-association .player-button {
+        width: 100%;
+    }
+
+    .match-card .player-actions {
+        flex-direction: column;
+    }
+
+    .match-card .player-actions .player-button {
+        width: 100%;
+    }
+}
