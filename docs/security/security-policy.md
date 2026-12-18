@@ -1,19 +1,35 @@
 # DC Tennis Connect — DevSecOps Security Policy
 
-> **Phase 8 Exercise 6 current-state review (2026-11-25; source snapshot `21e53c4534bd989ff1df5c7422960b85cd9f30b8`).** The sections below record the implemented Phase 8 state. Older planning/checkpoint sections retained later in this file are historical and must not be read as the current implementation status. This update is prepared for review on `feature/postgresql-court-data`; no merge into `main` is asserted.
+## Exercise 9G evidence clarification (2026-12-17)
 
-## Phase 8 Exercise 6 — Verified implementation and remaining scope
+The supplied assessment summary records zero container secret findings and zero skipped packages in both dependency audits. P9-SEC-006 is now recorded as zero reported findings for that scan, not proof of absence of secrets. Historical Git exposure remains unassessed. The supplied CI inventory contains only `security-ci.yml` with `RUN_DB_TESTS: "0"`; separate PostgreSQL CI coverage remains owner-reported, not independently substantiated. No workflow change or remediation is authorized by this documentation update.
 
-- **Implemented in the supplied repository:** PostgreSQL 17 Docker Compose persistence; SQLAlchemy/Psycopg sessions and ORM; Alembic revisions `70a0a04f5a58` → `b83f1c2d9a60` → `61174a56cf41`; PostgreSQL-backed court service, JSON API and Jinja2 pages; Google Maps directions; DC GIS Layer 9 validation, source-identity comparison, dry-run CLI, approval manifest and test-only import command.
-- **Data source evaluation (reported during Exercise 5):** 50 DPR candidate properties, 148 source-reported courts, 49 marked active and one with unknown active status (Oxon Run Park, `DPR_0501`). These are candidate/source counts, **not** imported, verified-open, or physically available courts. The JSON download is local and excluded from the Git archive.
-- **Not complete:** real DPR record publication; independently verified access and hours for all candidates; persisted approval evidence and verification timestamps for imported records; cross-source duplicate reconciliation; safe updates and production import authorization; player accounts; voluntary community scheduling and QR-code adoption.
-- **Scheduling policy:** Future bookings will be voluntary commitments managed by DC Tennis Connect, independent of official DPR reservation systems. They confer no exclusive right to a court and cannot guarantee occupancy or availability. Unknown official reservation requirements remain `NULL` and display as “Unknown.”
-- **Release boundary:** Local development only. Exercise 6 documentation, security verification, PR review and merge remain pending.
+## Current policy — Phase 9 Exercise 9F
 
+**Project status:** Local functional MVP accepted; cloud learning deployment is the next project objective. Public production security readiness is not established.
 
-**Current project phase:** Phase 8 — Exercise 6 final review; merge pending  
-**Previous project phase:** Phase 7 — Completed  
-**Deployment status:** Local development; not approved for public production deployment.
+**Verification baseline (project-owner reported):** 937 regression tests passed, 7/7 browser checks passed, GitHub Actions passed and separate PostgreSQL integration CI coverage confirmed. Alembic head: `97e9fa1b8428`.
+
+### Security verification and documentation cadence
+
+- Keep automated CI security checks enabled. The security workflow uses Semgrep ERROR enforcement and reporting-only Trivy container and Terraform scans. Do not disable checks to obtain a green pipeline.
+- Perform targeted verification for implementation changes and consolidate comprehensive manual scans and documentation reconciliation at phase boundaries.
+- Reuse valid regression evidence for documentation-only changes; repeat affected tests when implementation changes warrant it.
+- Record findings and assessment limitations in `docs/runbooks/security-findings.md`. Keep raw reports and secrets outside Git.
+
+### Phase 9 deferred remediation decision
+
+The project owner elected to record the observed Phase 9 findings and defer further investigation and remediation to prioritize cloud deployment. This includes the 51 HIGH/CRITICAL container finding occurrences, 13 Semgrep scan errors and other findings recorded in the register. No dependency upgrades, Dockerfile changes, new CI thresholds or manual remediation rescans are planned for this checkpoint. General vulnerability handling requirements below remain in force for future review; this is a phase-specific scheduling decision, not formal risk acceptance or a finding closure.
+
+### Implemented application security and deployment boundary
+
+Phase 9 implements player registration, password hashing, database-backed sessions, cookie and CSRF controls, booking ownership and participant authorization, opt-in profile discovery, transactional scheduling conflict prevention and match lifecycle management. These controls were exercised in local testing; production configuration is not yet verified.
+
+Community bookings are voluntary, not official reservations or guarantees of physical availability. The scheduler assumes 5 AM–8 PM local operating hours; players assess daylight suitability.
+
+Phase 10 should initially use a restricted cloud learning environment with fictional player data. Require access restrictions, least-privilege identities, private database networking, managed secrets and HTTPS with secure session cookies. Verify these controls during deployment; they are not asserted to exist yet. Review outstanding risks before public exposure or processing real player information. Confirmed credential exposure requires prompt action. No public production approval is granted by this policy update.
+
+The general requirements below remain applicable. Historical checkpoint statements are retained separately and do not supersede this current policy.
 
 ## 1. Purpose
 
@@ -27,15 +43,15 @@ This document establishes security requirements and development practices for DC
 | Frontend | Jinja2, HTML, CSS, JavaScript, web routes, templates, and static assets |
 | Dependencies | Python packages and third-party libraries |
 | Containers | Docker images and Docker Compose |
-| Database | Local PostgreSQL-backed court application, isolated test/migration databases, and future production controls |
+| Database | PostgreSQL-backed courts, accounts, sessions, bookings, profiles and matches; isolated test/migration databases; future cloud controls |
 | Source control | Git, GitHub, branches, and pull requests |
 | CI/CD | GitHub Actions, Pytest, Semgrep, and Trivy |
 | Infrastructure | Local Kubernetes with kind and Terraform configurations |
-| User data | Future authentication, profiles, availability, and scheduling information |
+| User data | Implemented authentication, profiles, scheduling and match coordination; fictional player data for learning |
 
 Update this table when new components are introduced.
 
-### Phase 8 database and ingestion controls (current)
+### Database and ingestion controls — Phase 8 baseline, retained
 
 - Database configuration is loaded from ignored environment files; never commit `.env`, connection credentials, or dumps. Validate target database before migrations and writes.
 - SQLAlchemy sessions and parameterized queries separate HTTP handlers from persistence; Jinja2 templates never query the database.
@@ -43,8 +59,8 @@ Update this table when new components are introduced.
 - `source_identifier` is unique per source namespace; this does not establish physical facility uniqueness across datasets.
 - DC GIS input is untrusted. Validate attributes and complete responses before planning an import. Unknown public access and official reservation policies must not be invented.
 - Dry-run comparison uses a read-only transaction and restricts database names. The apply CLI is restricted to `dc_tennis_test` and the checked-in approval manifest has no approved facilities.
-- Approval URL/timestamp validation is not equivalent to independent evidence review; approval provenance is **not yet persisted** by the importer. Real publication and production authorization are pending.
-- Integration tests run against isolated PostgreSQL with rollback; CI without PostgreSQL skips database tests and does not replace local integration verification.
+- Approval URL/timestamp validation is not equivalent to independent evidence review; Phase 8 importer provenance limitations are historical; Phase 9 added approval provenance columns. Current importer publication and authorization behavior must be verified separately.
+- Integration tests run against isolated PostgreSQL with rollback; The security CI workflow skips database tests; separate PostgreSQL CI coverage was confirmed in Exercise 8.
 
 ## 3. Security Principles
 
@@ -67,12 +83,12 @@ All application and infrastructure changes should:
 5. Apply authentication and authorization as relevant features are introduced.
 6. Maintain automated tests for implemented functionality.
 7. Review applicable security scans before merging.
-8. Update affected architecture, requirements, and security documentation.
+8. Record consequential decisions as needed and reconcile affected documentation at phase boundaries.
 9. Preserve existing API behavior unless an intentional, reviewed change is required.
 
 ### 4.1 Frontend Application Security — Phase 7
 
-These requirements apply to the implemented FastAPI/Jinja2 homepage, court directory, and court detail pages, and to future browser-facing features. The existing frontend uses fictional court records and does not provide player accounts or reservations.
+These requirements apply to the implemented FastAPI/Jinja2 homepage, court directory, and court detail pages, and to future browser-facing features. The Phase 9 frontend also supports player accounts, voluntary community bookings, profiles and match coordination.
 
 **Input handling**
 
@@ -108,7 +124,7 @@ These requirements apply to the implemented FastAPI/Jinja2 homepage, court direc
 - Evaluate and test `X-Content-Type-Options: nosniff`, `Referrer-Policy`, and frame protection through `X-Frame-Options` or CSP `frame-ancestors`.
 - Evaluate Content Security Policy (CSP) in report-only mode before enforcement; confirm compatibility with templates, CSS, and navigation.
 - Enable HSTS only when public HTTPS is correctly configured; do not apply it to local HTTP development.
-- Use secure cookie settings and CSRF defenses when sessions and state-changing browser forms are introduced.
+- Use secure cookie settings and CSRF defenses for implemented sessions and state-changing browser requests.
 - Avoid exposing stack traces or debug details in user-facing error pages.
 
 **Accessibility and usability**
@@ -148,7 +164,7 @@ The Terraform checks were added in Phase 6. Verify the current workflow file whe
 - Improve scan reporting and historical comparison.
 - Expand Kubernetes-specific configuration security checks.
 - Maintain frontend route, template, accessibility, and security regression tests as new features are implemented.
-- Extend push-trigger coverage to active feature branches when appropriate; preserve pull-request checks targeting `main`.
+- Preserve implemented feature-branch push triggers and pull-request checks targeting `main`.
 
 ### 5.3 Branch Protection
 
@@ -178,6 +194,7 @@ Severity alone does not establish exploitability. Assess affected components, ex
 | Resolved | Remediation implemented and verified |
 | Risk Accepted | Risk formally accepted with documented justification |
 | False Positive | Finding determined inapplicable based on evidence |
+| Deferred | Open finding whose investigation or remediation is postponed; not resolved or formally risk accepted |
 
 ### 6.3 Findings Register
 
@@ -236,11 +253,11 @@ Before cloud provisioning, evaluate encrypted remote state, access controls, loc
 - Apply minimum necessary access to application and database services.
 - Avoid exposing sensitive values in logs, CI output, templates, or browser-delivered assets.
 
-### 9.2 Future Application Requirements
+### 9.2 Player Data Protection
 
-Before storing real player information, implement appropriate authentication, authorization, session security, access controls for profiles and schedules, protection of stored/transmitted data, and data retention/deletion practices.
+Phase 9 implements password hashing, session authentication, CSRF defenses, participant and booking ownership authorization, and private-by-default profile discovery. Before storing real player information, verify deployment-specific controls, encryption and data retention/deletion practices.
 
-### Phase 8 — Database and Public Data Ingestion Security (Planned)
+### Database and Public Data Ingestion Security Requirements
 
 - Use dedicated least-privilege PostgreSQL credentials supplied through approved local configuration or secrets management; never commit passwords or connection URLs containing secrets.
 - Restrict PostgreSQL network exposure; do not publish its port to the internet. Separate application access from migration/administrative privileges where feasible.
@@ -251,7 +268,7 @@ Before storing real player information, implement appropriate authentication, au
 - Re-run tests and appropriate Semgrep/Trivy scans after introducing SQLAlchemy, Psycopg, Alembic, or new database containers. Preserve unresolved Phase 7 findings and document new evidence in the findings register.
 - Before cloud deployment, evaluate encryption in transit and at rest, database identity and access, network isolation, backups, recovery, and operational monitoring.
 
-**Exercise 1 status:** Requirements only. Database dependencies and production database access controls have not yet been implemented.
+**Phase 9 status:** Local database dependencies and application controls are implemented; cloud database access controls remain to be established.
 
 
 ## 10. GitHub Actions Security
@@ -262,9 +279,11 @@ Do not treat a successful job as proof of zero findings. A blocking Semgrep resu
 
 ## 11. Deployment Security Requirements
 
-The application is currently intended for local development. Local Docker and kind verification does not establish production readiness. Before public deployment, review and implement appropriate controls for authentication and authorization, HTTPS, network exposure, production secrets, database security, outstanding vulnerabilities, logging, monitoring, backups, recovery, CI enforcement, browser security, and user data protection.
+The application has passed local functional MVP acceptance and is preparing for controlled cloud deployment. Local Docker and kind verification does not establish production readiness. Before public deployment, review and implement appropriate controls for authentication and authorization, HTTPS, network exposure, production secrets, database security, outstanding vulnerabilities, logging, monitoring, backups, recovery, CI enforcement, browser security, and user data protection.
 
 A successful CI workflow does not automatically authorize production deployment.
+
+A restricted cloud learning deployment may proceed under the Phase 9 deferral decision, subject to the deployment safeguards above and in the current policy summary. Public production deployment is not approved by that decision.
 
 ## 12. Policy Maintenance and Change Management
 
@@ -289,6 +308,8 @@ Review this policy when a technology or significant feature is introduced, secur
 | 2026-11-04 | Phase 7 | Integrated frontend security requirements and updated Phase 5–6 control descriptions | Merged into `main` as part of Phase 7 |
 | 2026-11-09 | Phase 7 Exercise 5 | Clarified implemented frontend controls, SEC-FE-001 review, Trivy triage, browser headers, accessibility, and feature-branch CI | Merged into `main` as part of Phase 7 |
 
+| 2026-12-17 | Phase 9 Exercise 9F | Phase-boundary verification cadence, implemented application controls and deferred remediation decision | Prepared for review; commit/merge pending |
+
 Update status and date when a revision is actually approved and merged.
 
 ## 13. Related Documentation
@@ -306,7 +327,7 @@ Update status and date when a revision is actually approved and merged.
 
 Add references as new documentation is created.
 
-## Phase 8 Exercise 4 — Consolidated Documentation Checkpoint (2026-11-18)
+## Historical Phase 8 Exercise 4 — Consolidated Documentation Checkpoint (2026-11-18)
 
 **Status:** Implementation in progress; final Exercise 4 regression, security, deployment review, commit and CI confirmation remain subject to verification. This checkpoint does not declare Phase 8 complete.
 
@@ -318,3 +339,20 @@ Add references as new documentation is created.
 - PostgreSQL integration tests are opt-in through `RUN_DB_TESTS=1`; CI without a PostgreSQL service skips database-dependent tests. A PostgreSQL-backed CI job remains planned. Container/Kubernetes database networking and production-readiness require separate validation.
 - Security review continues to track `SEC-FE-001`, historical Trivy image findings, and the Phase 8 OpenTelemetry advisory `CVE-2026-126360`. Record a resolved status only with actual patched-dependency and rescan evidence; preserve all historical results.
 - **Documentation cadence:** Routine documentation edits are deferred after this checkpoint until Phase 8 Exercise 6. Continue recording consequential security findings, architecture decisions, and migration changes when they occur. Before final merge, reconcile all eight canonical project documents against the actual repository and verified test/CI evidence.
+
+## Historical Phase 8 Exercise 6 review
+
+> **Phase 8 Exercise 6 current-state review (2026-11-25; source snapshot `21e53c4534bd989ff1df5c7422960b85cd9f30b8`).** The sections below record the implemented Phase 8 state. Older planning/checkpoint sections retained later in this file are historical and must not be read as the current implementation status. This update is prepared for review on `feature/postgresql-court-data`; no merge into `main` is asserted.
+
+## Phase 8 Exercise 6 — Verified implementation and remaining scope
+
+- **Implemented in the supplied repository:** PostgreSQL 17 Docker Compose persistence; SQLAlchemy/Psycopg sessions and ORM; Alembic revisions `70a0a04f5a58` → `b83f1c2d9a60` → `61174a56cf41`; PostgreSQL-backed court service, JSON API and Jinja2 pages; Google Maps directions; DC GIS Layer 9 validation, source-identity comparison, dry-run CLI, approval manifest and test-only import command.
+- **Data source evaluation (reported during Exercise 5):** 50 DPR candidate properties, 148 source-reported courts, 49 marked active and one with unknown active status (Oxon Run Park, `DPR_0501`). These are candidate/source counts, **not** imported, verified-open, or physically available courts. The JSON download is local and excluded from the Git archive.
+- **Not complete:** real DPR record publication; independently verified access and hours for all candidates; persisted approval evidence and verification timestamps for imported records; cross-source duplicate reconciliation; safe updates and production import authorization; player accounts; voluntary community scheduling and QR-code adoption.
+- **Scheduling policy:** Future bookings will be voluntary commitments managed by DC Tennis Connect, independent of official DPR reservation systems. They confer no exclusive right to a court and cannot guarantee occupancy or availability. Unknown official reservation requirements remain `NULL` and display as “Unknown.”
+- **Release boundary:** Local development only. Exercise 6 documentation, security verification, PR review and merge remain pending.
+
+
+**Current project phase:** Phase 8 — Exercise 6 final review; merge pending
+**Previous project phase:** Phase 7 — Completed
+**Deployment status:** Local development; not approved for public production deployment.

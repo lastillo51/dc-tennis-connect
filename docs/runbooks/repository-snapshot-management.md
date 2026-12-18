@@ -1,6 +1,29 @@
 # DC Tennis Connect — Repository Snapshot Management Runbook
 
-**Status:** Phase 8 Exercise 6, prepared for review (2026-11-25).  
+## Current baseline — Phase 9 Exercise 9G (2026-12-17)
+
+Implementation snapshot: `7cd27ca607857d081738027425fbc51d8648b85b`, branch `feature/real-court-data`. Python 3.14.4; PostgreSQL 17; Alembic head `97e9fa1b8428`. Local functional MVP accepted: 937 regression tests and 7/7 browser checks passed (owner-reported). Final documentation commit and merge are pending.
+
+Security remediation is deferred, not resolved or formally risk accepted. See `docs/runbooks/security-findings.md` and `docs/security/security-policy.md`. Phase 10 targets restricted cloud learning deployment with fictional player data, HTTPS, managed secrets, least privilege and private database networking. Public production security readiness is not established.
+
+The supplied CI inventory shows only `security-ci.yml`, with `RUN_DB_TESTS: "0"`. Separate PostgreSQL CI coverage was previously reported by the owner but is not substantiated by this snapshot. Local database test evidence remains distinct from CI.
+
+Use the current branch rather than the historical hard-coded branch when comparing remote state:
+
+```bash
+git fetch origin --prune
+git status --short
+git rev-parse HEAD
+git rev-list --left-right --count "HEAD...origin/$(git branch --show-current)"
+```
+
+After final commit, export `git archive --format=zip --output=/tmp/dc-tennis-phase9.zip HEAD`. Review contents for secrets before sharing. The archive excludes uncommitted documentation. Record final commit and CI run separately; do not claim a merge before it occurs.
+
+## Historical record — superseded baseline
+
+The original document follows for traceability. Its current-state labels and pending tasks describe earlier checkpoints, not current status. General requirements remain applicable unless explicitly superseded above.
+
+**Status:** Phase 8 Exercise 6, prepared for review (2026-11-25).
 **Source snapshot:** `21e53c4534bd989ff1df5c7422960b85cd9f30b8`.
 
 ## Purpose
