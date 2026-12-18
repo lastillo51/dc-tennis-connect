@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+
+{% block extra_styles %}
+<link
+    rel="stylesheet"
+    href="/static/css/scheduling.css"
+>
+{% endblock %}
+
+{% block extra_scripts %}
+<script
+    src="/static/js/scheduling.js"
+    defer
+></script>
+{% endblock %}
+
+{% block content %}
+
+<section
+    class="scheduling-section"
+    id="schedule-page"
+    data-court-id="{{ court.id }}"
+>
+    <div class="container">
+
+        <nav
+            class="schedule-breadcrumb"
+            aria-label="Breadcrumb"
+        >
+            <a href="/web">Home</a>
+            <span aria-hidden="true"> / </span>
+
+            <a href="/web/courts">Courts</a>
+            <span aria-hidden="true"> / </span>
+
+            <a href="/web/courts/{{ court.id }}">
+                {{ court.name }}
+            </a>
+            <span aria-hidden="true"> / </span>
+
+            <span aria-current="page">
+                Schedule
+            </span>
+        </nav>
+
+        <header class="schedule-heading">
+            <p class="eyebrow">
+                Community scheduling
+            </p>
+
+            <h1>{{ court.name }}</h1>
+
+            <p>{{ court.location.address }}</p>
+        </header>
+
+        <div class="schedule-notice">
+            <strong>Scheduling information</strong>
+
+            <p>
+                Community scheduling is available from
+                5:00 AM to 8:00 PM Eastern Time.
+                Sessions last 60 minutes.
+            </p>
+
+            <p>
+                These are application scheduling hours,
+                not verified official operating hours.
+                Consider daylight, weather and local conditions.
+            </p>
+
+            <p>
+                Community bookings do not constitute
+                official reservations or guarantee
+                physical court availability.
+            </p>
+        </div>
+
+        <noscript>
+            <p>
+                JavaScript is required to view and
+                manage community scheduling.
+            </p>
+        </noscript>
+
+        <div class="schedule-layout">
+
+            <section class="schedule-panel">
+
+                <h2>Choose a court and date</h2>
+
+                <div class="schedule-controls">
+
+                    <div class="schedule-field">
+                        <label for="schedule-date">
+                            Scheduling date
+                        </label>
+
+                        <input
+                            type="date"
+                            id="schedule-date"
+                            disabled
+                        >
+                    </div>
+
+                    <div class="schedule-field">
+                        <label for="schedule-unit">
+                            Individual court
+                        </label>
+
+                        <select
+                            id="schedule-unit"
+                            disabled
+                        ></select>
+                    </div>
+
+                    <button
+                        type="button"
+                        id="refresh-schedule"
+                        class="button button-secondary"
+                        disabled
+                    >
+                        Refresh schedule
+                    </button>
+
+                </div>
+
+                <h2>Community scheduling times</h2>
+
+                <p class="schedule-help">
+                    All times are Eastern Time.
+                </p>
+
+                <div class="schedule-legend">
+                    <span>
+                        <span class="legend-available"></span>
+                        Available
+                    </span>
+
+                    <span>
+                        <span class="legend-unavailable"></span>
+                        Unavailable
+                    </span>
+
+                    <span>
+                        <span class="legend-selected"></span>
+                        Selected
+                    </span>
+                </div>
+
+                <p
+                    id="schedule-message"
+                    class="schedule-message"
+                    role="status"
+                    aria-live="polite"
+                >
+                    Loading schedule...
+                </p>
+
+                <div
+                    id="schedule-slots"
+                    class="schedule-slots"
+                    aria-label="Scheduling times"
+                ></div>
+
+            </section>
+
+            <aside class="schedule-panel">
+
+                <h2>Booking summary</h2>
+
+                <dl class="booking-summary">
+
+                    <dt>Facility</dt>
+                    <dd>{{ court.name }}</dd>
+
+                    <dt>Court</dt>
+                    <dd id="selected-court">
+                        Not selected
+                    </dd>
+
+                    <dt>Date</dt>
+                    <dd id="selected-date">
+                        Not selected
+                    </dd>
+
+                    <dt>Time</dt>
+                    <dd id="selected-time">
+                        Not selected
+                    </dd>
+
+                    <dt>Duration</dt>
+                    <dd>60 minutes</dd>
+
+                </dl>
+
+                <p
+                    id="booking-message"
+                    class="schedule-message"
+                    role="status"
+                    aria-live="polite"
+                ></p>
+
+                <button
+                    type="button"
+                    id="confirm-booking"
+                    class="button button-primary"
+                    disabled
+                >
+                    Confirm community booking
+                </button>
+
+                <div id="schedule-login-notice" hidden>
+                    <p>
+                        Log in to create a community booking.
+                    </p>
+
+                    <a
+                        href="/web/login"
+                        class="button button-secondary"
+                    >
+                        Log in
+                    </a>
+                </div>
+
+                <p>
+                    <a href="/web/bookings">
+                        View my bookings
+                    </a>
+                </p>
+
+                <p class="schedule-help">
+                    A maximum of three confirmed future
+                    bookings is permitted per player.
+                </p>
+
+            </aside>
+
+        </div>
+
+        <p>
+            <a href="/web/courts/{{ court.id }}">
+                Back to court information
+            </a>
+        </p>
+
+    </div>
+</section>
+
+{% endblock %}

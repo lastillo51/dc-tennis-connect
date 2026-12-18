@@ -1,5 +1,46 @@
 # DC Tennis Connect — Feature Backlog
 
+## Current baseline — Phase 9 Exercise 9G (2026-12-17)
+
+Implementation snapshot: `7cd27ca607857d081738027425fbc51d8648b85b`, branch `feature/real-court-data`. Python 3.14.4; PostgreSQL 17; Alembic head `97e9fa1b8428`. Local functional MVP accepted: 937 regression tests and 7/7 browser checks passed (owner-reported). Final documentation commit and merge are pending.
+
+Security remediation is deferred, not resolved or formally risk accepted. See `docs/runbooks/security-findings.md` and `docs/security/security-policy.md`. Phase 10 targets restricted cloud learning deployment with fictional player data, HTTPS, managed secrets, least privilege and private database networking. Public production security readiness is not established.
+
+The supplied CI inventory shows only `security-ci.yml`, with `RUN_DB_TESTS: "0"`. Separate PostgreSQL CI coverage was previously reported by the owner but is not substantiated by this snapshot. Local database test evidence remains distinct from CI.
+
+## Current application backlog
+
+Implemented locally does not assert merge into main. Historical FE and DB task IDs are retained below; Phase 8 foundation was completed and merged per prior project report.
+
+| ID | Feature | Priority | Current status |
+|---|---|---|---|
+| FB-001 | Responsive web interface | Must Have | Implemented locally |
+| FB-002 | Public court directory | Must Have | Implemented directory; independent facility verification pending |
+| FB-003 | Court operating hours and closures | Must Have | Partial: official hours and closures unverified |
+| FB-004 | Court availability classifications | Must Have | Implemented classifications; not live occupancy |
+| FB-005 | Google Maps navigation | Must Have | Implemented |
+| FB-006 | Court data source attribution | Must Have | Provenance persisted; display coverage unverified |
+| FB-007 | Player profiles | Should Have | Implemented |
+| FB-008 | Tennis skill ratings | Should Have | Implemented categorical self-reported skill |
+| FB-009 | Player availability preferences | Should Have | Implemented availability description |
+| FB-010 | Hitting partner matching | Should Have | Implemented discovery and invitations |
+| FB-011 | Match invitations and scheduling | Should Have | Implemented voluntary scheduling and match lifecycle |
+| FB-012 | Email notifications | Should Have | Future |
+| FB-013 | SMS notifications | Should Have | Future |
+| FB-014 | In-app messaging | Could Have | Future |
+| FB-015 | Court ratings and reviews | Could Have | Future |
+| FB-016 | Interactive court map | Could Have | Future |
+| FB-017 | Automated schedule synchronization | Future | Future |
+| FB-018 | Native mobile applications | Future | Future |
+
+Community scheduling is voluntary, not an official reservation or guarantee of occupancy. Logical court units use 60-minute bookings, 30-minute start intervals, a seven-day advance limit and at most three future bookings per player. The assumed daily window is 05:00–20:00 America/New_York, not verified facility hours. Official closures and rules take precedence; players assess daylight and conditions. Authentication, ownership, transactional overlap prevention and cancellation are implemented.
+
+Phase 9 core MVP accepted; Phase 10 controlled deployment is next. Security findings remain deferred.
+
+## Historical record — superseded baseline
+
+The original document follows for traceability. Its current-state labels and pending tasks describe earlier checkpoints, not current status. General requirements remain applicable unless explicitly superseded above.
+
 ## 1. Purpose
 
 This document tracks implemented, planned, and future functionality for DC Tennis Connect.
@@ -326,8 +367,8 @@ This document shall be reviewed when:
 
 ## 11. Current Project Status
 
-**Current Phase:** Phase 8 — PostgreSQL Integration and Real Public Court Data (Exercise 3: ORM models and migrations; pending merge)  
-**Previous Phase:** Phase 7 — Completed  
+**Current Phase:** Phase 8 — PostgreSQL Integration and Real Public Court Data (Exercise 3: ORM models and migrations; pending merge)
+**Previous Phase:** Phase 7 — Completed
 **Repository baseline:** Phase 7 frontend pull request squash-merged into `main`; local and remote `main` synchronized, and frontend feature branches removed.
 
 ### Completed Phase 7 Scope

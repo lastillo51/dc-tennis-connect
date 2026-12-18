@@ -33,6 +33,21 @@ class DPRCourtCandidate(BaseModel):
 
     number_of_courts: int = Field(ge=1)
 
+    # Optional verified location coordinates.
+    # Do not infer exact court positions from park polygons.
+    latitude: float | None = Field(
+        default=None,
+        ge=-90,
+        le=90,
+        allow_inf_nan=False,
+    )
+    longitude: float | None = Field(
+        default=None,
+        ge=-180,
+        le=180,
+        allow_inf_nan=False,
+    )
+
     active: bool | None = None
     use_type: str | None = Field(default=None, max_length=100)
     source_edited_at: datetime | None = None
@@ -65,3 +80,13 @@ class DPRCourtCandidate(BaseModel):
             self.active is not True
             or self.public_access is None
         )
+    @model_validator(mode="after")
+    def validate_coordinate_pair(self):
+        """Require both coordinates or neither coordinate."""
+
+        if (self.latitude is None) != (self.longitude is None):
+            raise ValueError(
+                "Latitude and longitude must be provided together"
+            )
+
+        return self

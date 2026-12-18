@@ -32,15 +32,19 @@
                         {% if court.public_access %}
                             Yes
                         {% else %}
-                            Access restrictions may apply
+                            Public access not verified or restricted
                         {% endif %}
                     </dd>
 
                     <dt>Availability classification</dt>
                     <dd>
-                        {{ court.availability_status.value
-                           | replace("_", " ")
-                           | title }}
+                        {% if court.availability_status.value == "unknown" %}
+                            Availability not verified
+                        {% else %}
+                            {{ court.availability_status.value
+                            | replace("_", " ")
+                            | title }}
+                        {% endif %}
                     </dd>
 
                     <dt>Reservation required</dt>
@@ -100,6 +104,34 @@
             </section>
 
         </div>
+
+        <section class="court-detail-card">
+            <h2>Community scheduling</h2>
+
+            <p>
+                View individual court schedules and
+                coordinate your next tennis session.
+            </p>
+
+            <p>
+                Community scheduling is available between
+                5:00 AM and 8:00 PM Eastern Time.
+            </p>
+
+            <p>
+                <a
+                    href="/web/courts/{{ court.id }}/schedule"
+                    class="button button-primary"
+                >
+                    View court schedule
+                </a>
+            </p>
+
+            <p class="court-disclaimer">
+                Community bookings do not constitute official
+                reservations or guarantee physical court availability.
+            </p>
+        </section>
 
         <section class="court-availability-notice">
             <h2>Important availability information</h2>

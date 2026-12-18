@@ -1,5 +1,21 @@
 # DC Tennis Connect — Change Management
 
+## Current baseline — Phase 9 Exercise 9G (2026-12-17)
+
+Implementation snapshot: `7cd27ca607857d081738027425fbc51d8648b85b`, branch `feature/real-court-data`. Python 3.14.4; PostgreSQL 17; Alembic head `97e9fa1b8428`. Local functional MVP accepted: 937 regression tests and 7/7 browser checks passed (owner-reported). Final documentation commit and merge are pending.
+
+Security remediation is deferred, not resolved or formally risk accepted. See `docs/runbooks/security-findings.md` and `docs/security/security-policy.md`. Phase 10 targets restricted cloud learning deployment with fictional player data, HTTPS, managed secrets, least privilege and private database networking. Public production security readiness is not established.
+
+The supplied CI inventory shows only `security-ci.yml`, with `RUN_DB_TESTS: "0"`. Separate PostgreSQL CI coverage was previously reported by the owner but is not substantiated by this snapshot. Local database test evidence remains distinct from CI.
+
+Existing feature IDs and review requirements remain stable. CI uses Python tests and pip check, Semgrep `p/security-audit` with ERROR enforcement, Trivy image reporting, Terraform formatting/init/validation and Trivy configuration reporting. Push triggers include main, security/**, infra/** and feature/**; PRs target main. No cloud deployment is performed by this workflow. Trivy uses `--exit-code 0`; successful execution is not zero findings. Manual comprehensive scans and documentation are consolidated at phase boundaries, with targeted verification for implementation changes.
+
+Documentation-only changes reuse prior regression evidence. Consequential security and architecture decisions are recorded promptly. Deferred findings remain open; no new security gate is introduced in Phase 9.
+
+## Historical record — superseded baseline
+
+The original document follows for traceability. Its current-state labels and pending tasks describe earlier checkpoints, not current status. General requirements remain applicable unless explicitly superseded above.
+
 ## 1. Purpose
 
 This document establishes how changes to DC Tennis Connect requirements, architecture, and application functionality will be proposed, reviewed, implemented, and tracked.

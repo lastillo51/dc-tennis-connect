@@ -1,5 +1,33 @@
 # DC Tennis Connect — System Architecture
 
+## Current baseline — Phase 9 Exercise 9G (2026-12-17)
+
+Implementation snapshot: `7cd27ca607857d081738027425fbc51d8648b85b`, branch `feature/real-court-data`. Python 3.14.4; PostgreSQL 17; Alembic head `97e9fa1b8428`. Local functional MVP accepted: 937 regression tests and 7/7 browser checks passed (owner-reported). Final documentation commit and merge are pending.
+
+Security remediation is deferred, not resolved or formally risk accepted. See `docs/runbooks/security-findings.md` and `docs/security/security-policy.md`. Phase 10 targets restricted cloud learning deployment with fictional player data, HTTPS, managed secrets, least privilege and private database networking. Public production security readiness is not established.
+
+The supplied CI inventory shows only `security-ci.yml`, with `RUN_DB_TESTS: "0"`. Separate PostgreSQL CI coverage was previously reported by the owner but is not substantiated by this snapshot. Local database test evidence remains distinct from CI.
+
+The PostgreSQL-backed court directory supports search, public-access filtering, details and fixed-host Google Maps directions. DPR-listed development facilities are not independently verified for access or hours. Approval provenance columns and development seeding/reconciliation tooling exist; production import authorization and actual record counts are not established by this inventory. Unknown official reservation policy remains unknown.
+
+Player registration, login/logout, database-backed sessions, password hashing, CSRF, personal bookings, private-by-default profiles, discovery filters and pagination, match invitations and dashboards are implemented. Match states are pending, accepted, declined, cancelled, completed and expired. Booking association and participant authorization are implemented; cross-service conflict prevention uses shared player locking and transaction checks. Notifications, QR adoption, official reservation integration and native apps remain future work.
+
+Community scheduling is voluntary, not an official reservation or guarantee of occupancy. Logical court units use 60-minute bookings, 30-minute start intervals, a seven-day advance limit and at most three future bookings per player. The assumed daily window is 05:00–20:00 America/New_York, not verified facility hours. Official closures and rules take precedence; players assess daylight and conditions. Authentication, ownership, transactional overlap prevention and cancellation are implemented.
+
+## Request flow
+
+Browser → FastAPI/Jinja2 or JSON API → authentication dependencies and service layer → SQLAlchemy/Psycopg → PostgreSQL. Court pages call shared services directly; interactive JavaScript uses API endpoints. Templates do not query the database. Google Maps navigation is external. `/health` returns application status, not a database readiness probe.
+
+CI uses Python tests and pip check, Semgrep `p/security-audit` with ERROR enforcement, Trivy image reporting, Terraform formatting/init/validation and Trivy configuration reporting. Push triggers include main, security/**, infra/** and feature/**; PRs target main. No cloud deployment is performed by this workflow. Trivy uses `--exit-code 0`; successful execution is not zero findings. Manual comprehensive scans and documentation are consolidated at phase boundaries, with targeted verification for implementation changes.
+
+## Deployment
+
+Docker and local kind are learning foundations; full Phase 9 database connectivity in Kubernetes is not established. Terraform currently manages local resources only. Cloud hosting choice, network design, backups, rollback and monitoring remain Phase 10 tasks.
+
+## Historical record — superseded baseline
+
+The original document follows for traceability. Its current-state labels and pending tasks describe earlier checkpoints, not current status. General requirements remain applicable unless explicitly superseded above.
+
 > **Phase 8 Exercise 6 current-state review (2026-11-25; source snapshot `21e53c4534bd989ff1df5c7422960b85cd9f30b8`).** The sections below record the implemented Phase 8 state. Older planning/checkpoint sections retained later in this file are historical and must not be read as the current implementation status. This update is prepared for review on `feature/postgresql-court-data`; no merge into `main` is asserted.
 
 ## Phase 8 Exercise 6 — Verified implementation and remaining scope
@@ -11,9 +39,9 @@
 - **Release boundary:** Local development only. Exercise 6 documentation, security verification, PR review and merge remain pending.
 
 
-> **Current stage:** Phase 8 — Exercise 6 final review; merge pending  
-> **Previous stage:** Phase 7 — Completed; frontend merged into `main`  
-> **Deployment scope:** Local development and testing; not approved for public production deployment.  
+> **Current stage:** Phase 8 — Exercise 6 final review; merge pending
+> **Previous stage:** Phase 7 — Completed; frontend merged into `main`
+> **Deployment scope:** Local development and testing; not approved for public production deployment.
 > **Document purpose:** Describe implemented architecture, planned components, and the boundaries between them.
 
 ## 1. Architecture Overview

@@ -107,6 +107,11 @@ class Court(Base):
         cascade="all, delete-orphan",
     )
 
+    units: Mapped[list["CourtUnit"]] = relationship(
+        back_populates="court",
+        passive_deletes="all",
+    )
+
 
 class CourtSource(Base):
     __tablename__ = "court_sources"
@@ -156,6 +161,16 @@ class CourtSource(Base):
     )
 
     last_verified_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+
+    approval_evidence_url: Mapped[str | None] = mapped_column(
+        String(1000),
+        nullable=True,
+    )
+
+    approval_verified_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         nullable=True,
     )

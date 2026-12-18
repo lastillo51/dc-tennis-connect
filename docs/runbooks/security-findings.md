@@ -1,5 +1,59 @@
 # DC Tennis Connect — Security Findings Register
 
+## Exercise 9G evidence clarification (2026-12-17)
+
+The supplied assessment summary records zero container secret findings and zero skipped packages in both dependency audits. P9-SEC-006 is now recorded as zero reported findings for that scan, not proof of absence of secrets. Historical Git exposure remains unassessed. The supplied CI inventory contains only `security-ci.yml` with `RUN_DB_TESTS: "0"`; separate PostgreSQL CI coverage remains owner-reported, not independently substantiated. No workflow change or remediation is authorized by this documentation update.
+
+## Current assessment — Phase 9 Exercise 9F
+
+**Status:** Local functional MVP accepted; preparation for controlled cloud deployment. Public production security readiness is not established.
+
+**Reported baseline:** 937 regression tests passed; 7/7 browser behavior checks passed; Exercise 8 CI passed, including separately confirmed PostgreSQL integration coverage. Alembic head: `97e9fa1b8428`. The container CI build succeeded on retry. Exact assessment commit, scan timestamps, tool versions and image identity are retained in local evidence where available; they are not independently verified here.
+
+| Assessment | Total findings | Priority findings |
+|---|---:|---|
+| Semgrep SAST | 8 | 0 ERROR |
+| pip-audit requirements | 0 | 0 without listed fixes |
+| pip-audit installed environment | 12 | 0 without listed fixes |
+| Trivy filesystem | 0 | 0 HIGH/CRITICAL |
+| Trivy Terraform | 0 | 0 HIGH/CRITICAL |
+| Trivy Docker configuration | 1 | 0 HIGH/CRITICAL |
+| Trivy container | 202 | 51 HIGH/CRITICAL |
+| Committed-source secret scan | 0 | Not applicable |
+
+Semgrep additionally reported 13 scan errors. Their impact on coverage is unknown. Container totals are finding occurrences, potentially including secrets; the supplied Exercise 9G summary records zero container secret findings. Counts are not unique vulnerabilities or proof of exploitability. Zero findings do not establish complete coverage. The installed dependency findings have listed fixes, but compatibility and runtime applicability have not been assessed.
+
+### Phase 9 outstanding findings and decisions
+
+| Reference | Observation | Disposition |
+|---|---|---|
+| P9-SEC-001 | 8 Semgrep findings | Open — review deferred |
+| P9-SEC-002 | 13 Semgrep scan errors | Open — coverage investigation deferred |
+| P9-SEC-003 | 12 installed dependency findings | Open — remediation deferred |
+| P9-SEC-004 | 1 Docker configuration finding | Open — review deferred |
+| P9-SEC-005 | 202 container findings, 51 HIGH/CRITICAL | Open — triage and remediation deferred |
+| P9-SEC-006 | Separate container secret count | Zero reported in supplied summary |
+| P9-SEC-007 | Historical Git secret exposure | Not assessed by snapshot scan |
+| P9-SEC-008 | Trivy reporting-only gates | Existing policy retained |
+
+These group identifiers do not replace historical advisory IDs. No historical finding is closed by this update.
+
+**Decision:** The project owner directed that Phase 9 record observed findings without further investigation, remediation, dependency upgrades, Dockerfile changes, new CI gates or manual rescans. The rationale is to prioritize the cloud deployment learning objective. This is a schedule deferral, not formal acceptance of individual vulnerabilities or a false-positive determination.
+
+**Deployment boundary:** Proceed toward a restricted cloud learning environment with fictional player data, restricted access, least privilege, private database networking, managed secrets and HTTPS for browser access. These are deployment requirements, not claims of implemented cloud controls. Public production exposure and real player data require a separate readiness decision. Reassessment trigger: before public exposure or real-data processing; accountable project owner, exact review date not yet set. Confirmed credential exposure must be handled promptly.
+
+### Evidence and scan history
+
+Phase 9 assessment execution was reported complete (32/32 checks). The table above is the new Phase 9 history entry; exact scan dates and versions are not supplied here. Preserve earlier scans separately; do not infer trends from incomparable images or add their counts together.
+
+Private evidence: `~/dc-tennis-reports/phase9-exercise9-*/`, located using `~/dc-tennis-reports/.phase9-exercise9-report-dir`. Relevant files include `security-baseline.txt`, `security-assessment-results.txt`, `semgrep-results.json`, `pip-audit-requirements.json`, `pip-audit-installed.json`, `trivy-filesystem.json`, `trivy-secrets.json`, `trivy-terraform.json`, `trivy-docker-config.json`, `trivy-container.json`, `container-image-inspect.json` and `container-sbom.cdx.json`. Keep raw reports and credentials outside Git.
+
+Existing CI controls remain enabled: Semgrep blocks configured ERROR findings; Trivy reports findings without blocking on severity. Passing CI does not establish absence of vulnerabilities. The security workflow skips database tests; separate PostgreSQL CI coverage was confirmed by the project owner.
+
+## Historical register — Phases 4–8
+
+The original register below is retained for traceability. Its current-state labels, pending verification instructions and action tracker describe earlier checkpoints, not the current project stage. Unresolved historical findings remain open; their investigation is deferred under the Phase 9 decision above. General evidence and finding-closure rules remain applicable.
+
 > **Phase 8 Exercise 6 current-state review (2026-11-25; source snapshot `21e53c4534bd989ff1df5c7422960b85cd9f30b8`).** The sections below record the implemented Phase 8 state. Older planning/checkpoint sections retained later in this file are historical and must not be read as the current implementation status. This update is prepared for review on `feature/postgresql-court-data`; no merge into `main` is asserted.
 
 ## Phase 8 Exercise 6 — Verified implementation and remaining scope
@@ -11,9 +65,9 @@
 - **Release boundary:** Local development only. Exercise 6 documentation, security verification, PR review and merge remain pending.
 
 
-> **Purpose:** Living record of security scans, investigations, remediation evidence, residual risks, and follow-up decisions.  
-> **Current project stage:** Phase 7 completed; Phase 8 Exercise 6 documentation/security review in progress  
-> **Latest scan evidence in this register:** Phase 8 Exercise 3 Trivy filesystem scan (date not supplied); new Exercise 6 scans have not been supplied. Historical scan counts are retained below.  
+> **Purpose:** Living record of security scans, investigations, remediation evidence, residual risks, and follow-up decisions.
+> **Current project stage:** Phase 7 completed; Phase 8 Exercise 6 documentation/security review in progress
+> **Latest scan evidence in this register:** Phase 8 Exercise 3 Trivy filesystem scan (date not supplied); new Exercise 6 scans have not been supplied. Historical scan counts are retained below.
 > **Deployment status:** Local development only; not approved for public deployment.
 
 ## 1. Current Security Overview

@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section
+    class="container player-page match-page"
+    id="match-invitation-page"
+>
+    <div class="player-page-heading">
+        <p class="player-eyebrow">Player community</p>
+
+        <h1>Send a match invitation</h1>
+
+        <p>
+            Invite another tennis player to practice
+            or play a match together.
+        </p>
+
+        <a
+            href="/web/players"
+            class="player-button player-button-secondary"
+        >
+            Back to players
+        </a>
+    </div>
+
+    <noscript>
+        <p class="player-alert player-alert-error">
+            JavaScript is required to send invitations.
+        </p>
+    </noscript>
+
+    <div
+        id="invitation-status"
+        class="player-alert"
+        role="status"
+        aria-live="polite"
+    >
+        Loading invitation details...
+    </div>
+
+    <div class="player-panel match-recipient-panel">
+        <h2>Invitation recipient</h2>
+
+        <p id="invitation-recipient-name">
+            Loading player...
+        </p>
+
+        <p
+            id="invitation-recipient-preferences"
+            class="player-muted"
+        ></p>
+    </div>
+
+    <form id="match-invitation-form" class="player-panel">
+        <fieldset id="invitation-fields" disabled>
+            <legend>Invitation details</legend>
+
+            <div class="player-field">
+                <label for="invitation-preference">
+                    Playing preference
+                </label>
+
+                <select id="invitation-preference" required>
+                    <option value="singles">Singles</option>
+                    <option value="doubles">Doubles</option>
+                    <option value="practice">Practice</option>
+                    <option value="any">Any</option>
+                </select>
+            </div>
+
+            <div class="player-field">
+                <label for="invitation-message">
+                    Invitation message (optional)
+                </label>
+
+                <textarea
+                    id="invitation-message"
+                    rows="5"
+                    maxlength="500"
+                    aria-describedby="invitation-message-count"
+                    placeholder="Would you like to practice together?"
+                ></textarea>
+
+                <small id="invitation-message-count">
+                    0 / 500 characters
+                </small>
+            </div>
+
+            <div class="player-field">
+                <label for="invitation-booking">
+                    Associate a court booking (optional)
+                </label>
+
+                <select id="invitation-booking">
+                    <option value="">
+                        Decide on a court later
+                    </option>
+                </select>
+
+                <small>
+                    Only your confirmed future court bookings
+                    are available for selection.
+                </small>
+
+                <a href="/web/bookings">
+                    Manage my court bookings
+                </a>
+            </div>
+
+            <div class="match-notice">
+                <strong>Community scheduling</strong>
+
+                <p>
+                    Sending an invitation does not create
+                    another court reservation.
+                </p>
+
+                <p>
+                    An associated booking becomes a shared
+                    scheduling commitment when the recipient
+                    accepts your invitation.
+                </p>
+            </div>
+
+            <div class="player-actions">
+                <button
+                    type="submit"
+                    id="send-invitation-button"
+                    class="player-button player-button-primary"
+                >
+                    Send invitation
+                </button>
+
+                <a
+                    href="/web/players"
+                    class="player-button player-button-secondary"
+                >
+                    Cancel
+                </a>
+            </div>
+        </fieldset>
+    </form>
+
+    <a
+        id="invitation-dashboard-link"
+        href="/web/matches"
+        class="player-button player-button-primary"
+        hidden
+    >
+        View my matches
+    </a>
+</section>
+
+<script
+    src="{{ url_for('static', path='/js/matches.js') }}"
+    defer
+></script>
+{% endblock %}

@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section
+    class="container player-page match-page"
+    id="match-dashboard-page"
+>
+    <div class="player-page-heading">
+        <p class="player-eyebrow">Player community</p>
+
+        <h1>My matches</h1>
+
+        <p>
+            Manage your tennis invitations, scheduled
+            matches and previous match history.
+        </p>
+
+        <div class="player-actions">
+            <a
+                href="/web/players"
+                class="player-button player-button-primary"
+            >
+                Find players
+            </a>
+
+            <a
+                href="/web/bookings"
+                class="player-button player-button-secondary"
+            >
+                My bookings
+            </a>
+        </div>
+    </div>
+
+    <noscript>
+        <p class="player-alert player-alert-error">
+            JavaScript is required to manage matches.
+        </p>
+    </noscript>
+
+    <form
+        id="match-filter-form"
+        class="player-panel"
+    >
+        <fieldset id="match-filter-fields" disabled>
+            <legend>Match history</legend>
+
+            <div class="player-form-grid">
+                <div class="player-field">
+                    <label for="match-direction">
+                        Invitation direction
+                    </label>
+
+                    <select id="match-direction">
+                        <option value="all">All matches</option>
+                        <option value="incoming">Incoming</option>
+                        <option value="outgoing">Outgoing</option>
+                    </select>
+                </div>
+
+                <div class="player-field">
+                    <label for="match-page-size">
+                        Results per page
+                    </label>
+
+                    <select id="match-page-size">
+                        <option value="10">10</option>
+                        <option value="20" selected>20</option>
+                        <option value="50">50</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="player-actions">
+                <button
+                    type="submit"
+                    class="player-button player-button-primary"
+                >
+                    Apply filters
+                </button>
+
+                <button
+                    type="button"
+                    id="refresh-matches"
+                    class="player-button player-button-secondary"
+                >
+                    Refresh matches
+                </button>
+            </div>
+        </fieldset>
+    </form>
+
+    <div
+        id="match-action-status"
+        class="player-alert"
+        role="status"
+        aria-live="polite"
+        hidden
+    ></div>
+
+    <div
+        id="match-dashboard-status"
+        class="player-alert"
+        role="status"
+        aria-live="polite"
+    >
+        Loading matches...
+    </div>
+
+    <div
+        id="match-results"
+        class="match-results"
+        aria-label="Personal match history"
+        aria-busy="true"
+    ></div>
+
+    <nav
+        class="player-pagination"
+        aria-label="Match history pagination"
+    >
+        <button
+            type="button"
+            id="previous-match-page"
+            class="player-button player-button-secondary"
+            disabled
+        >
+            Previous
+        </button>
+
+        <span id="match-page-summary" aria-live="polite">
+            Page 1
+        </span>
+
+        <button
+            type="button"
+            id="next-match-page"
+            class="player-button player-button-secondary"
+            disabled
+        >
+            Next
+        </button>
+    </nav>
+
+    <aside class="player-panel match-help">
+        <h2>Understanding match statuses</h2>
+
+        <dl>
+            <dt>Pending</dt>
+            <dd>Waiting for the recipient to respond.</dd>
+
+            <dt>Accepted</dt>
+            <dd>The recipient has agreed to play.</dd>
+
+            <dt>Declined</dt>
+            <dd>The recipient declined the invitation.</dd>
+
+            <dt>Cancelled</dt>
+            <dd>The invitation or match was cancelled.</dd>
+
+            <dt>Completed</dt>
+            <dd>The scheduled session has ended.</dd>
+
+            <dt>Expired</dt>
+            <dd>The invitation is no longer actionable.</dd>
+        </dl>
+
+        <p class="player-muted">
+            Completed status indicates that the scheduled
+            time has elapsed. It does not verify attendance.
+        </p>
+    </aside>
+</section>
+
+<script
+    src="{{ url_for('static', path='/js/matches.js') }}"
+    defer
+></script>
+{% endblock %}

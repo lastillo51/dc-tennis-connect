@@ -1,5 +1,71 @@
 # DC Tennis Connect — Frontend Architecture
 
+## Current baseline — Phase 9 Exercise 9G (2026-12-17)
+
+Implementation snapshot: `7cd27ca607857d081738027425fbc51d8648b85b`, branch `feature/real-court-data`. Python 3.14.4; PostgreSQL 17; Alembic head `97e9fa1b8428`. Local functional MVP accepted: 937 regression tests and 7/7 browser checks passed (owner-reported). Final documentation commit and merge are pending.
+
+Security remediation is deferred, not resolved or formally risk accepted. See `docs/runbooks/security-findings.md` and `docs/security/security-policy.md`. Phase 10 targets restricted cloud learning deployment with fictional player data, HTTPS, managed secrets, least privilege and private database networking. Public production security readiness is not established.
+
+The supplied CI inventory shows only `security-ci.yml`, with `RUN_DB_TESTS: "0"`. Separate PostgreSQL CI coverage was previously reported by the owner but is not substantiated by this snapshot. Local database test evidence remains distinct from CI.
+
+The PostgreSQL-backed court directory supports search, public-access filtering, details and fixed-host Google Maps directions. DPR-listed development facilities are not independently verified for access or hours. Approval provenance columns and development seeding/reconciliation tooling exist; production import authorization and actual record counts are not established by this inventory. Unknown official reservation policy remains unknown.
+
+Player registration, login/logout, database-backed sessions, password hashing, CSRF, personal bookings, private-by-default profiles, discovery filters and pagination, match invitations and dashboards are implemented. Match states are pending, accepted, declined, cancelled, completed and expired. Booking association and participant authorization are implemented; cross-service conflict prevention uses shared player locking and transaction checks. Notifications, QR adoption, official reservation integration and native apps remain future work.
+
+Community scheduling is voluntary, not an official reservation or guarantee of occupancy. Logical court units use 60-minute bookings, 30-minute start intervals, a seven-day advance limit and at most three future bookings per player. The assumed daily window is 05:00–20:00 America/New_York, not verified facility hours. Official closures and rules take precedence; players assess daylight and conditions. Authentication, ownership, transactional overlap prevention and cancellation are implemented.
+
+## Route inventory
+
+33 OpenAPI operations include eight HTML routes; four further HTML routes are excluded from the schema. Account and other protected page shells do not themselves establish API authorization; protected data and mutations require server-side authorization. Sensitive page shells use `Cache-Control: no-store`.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/` | Read Root |
+| GET | `/auth/csrf` | Get Csrf Token |
+| POST | `/auth/login` | Login |
+| POST | `/auth/logout` | Logout |
+| GET | `/auth/me` | Get My Account |
+| POST | `/auth/register` | Register |
+| POST | `/bookings/` | Create Community Booking |
+| GET | `/bookings/me` | Get My Bookings |
+| DELETE | `/bookings/{booking_id}` | Cancel Community Booking |
+| GET | `/courts/` | List Courts |
+| GET | `/courts/{court_id}` | Get Court |
+| GET | `/courts/{court_id}/schedule` | Get Court Schedule |
+| GET | `/courts/{court_id}/units` | Get Court Units |
+| GET | `/health` | Health Check |
+| POST | `/matches/` | Create Invitation |
+| GET | `/matches/me` | Read My Matches |
+| GET | `/matches/{match_id}` | Read Match |
+| POST | `/matches/{match_id}/accept` | Accept Invitation |
+| PUT | `/matches/{match_id}/booking` | Update Match Booking |
+| POST | `/matches/{match_id}/cancel` | Cancel Invitation |
+| POST | `/matches/{match_id}/decline` | Decline Invitation |
+| GET | `/players/discover` | Search Players |
+| GET | `/players/me/profile` | Read My Profile |
+| PUT | `/players/me/profile` | Update My Profile |
+| GET | `/players/{target_player_id}/profile` | Read Player Profile |
+| GET | `/web` | Homepage |
+| GET | `/web/account` | Account Page |
+| GET | `/web/bookings` | Personal Bookings Page |
+| GET | `/web/courts` | Court Directory |
+| GET | `/web/courts/{court_id}` | Court Detail |
+| GET | `/web/courts/{court_id}/schedule` | Court Schedule Page |
+| GET | `/web/login` | Login Page |
+| GET | `/web/register` | Registration Page |
+| GET | `/web/profile` | Profile page (excluded from OpenAPI) |
+| GET | `/web/players` | Discovery page (excluded from OpenAPI) |
+| GET | `/web/matches/invite` | Invitation page (excluded from OpenAPI) |
+| GET | `/web/matches` | Match dashboard (excluded from OpenAPI) |
+
+## Assets
+
+`app/templates/` contains home, courts, auth, players and matches templates. `app/static/js/` contains `auth.js`, `scheduling.js`, `players.js`, `matches.js`; CSS includes `styles.css` and corresponding feature styles. Maintain safe text rendering, Jinja2 escaping, CSRF headers and responsive navigation. Browser verification covers seven workflows; this is not a full accessibility audit.
+
+## Historical record — superseded baseline
+
+The original document follows for traceability. Its current-state labels and pending tasks describe earlier checkpoints, not current status. General requirements remain applicable unless explicitly superseded above.
+
 > **Phase 8 Exercise 6 current-state review (2026-11-25; source snapshot `21e53c4534bd989ff1df5c7422960b85cd9f30b8`).** The sections below record the implemented Phase 8 state. Older planning/checkpoint sections retained later in this file are historical and must not be read as the current implementation status. This update is prepared for review on `feature/postgresql-court-data`; no merge into `main` is asserted.
 
 ## Phase 8 Exercise 6 — Verified implementation and remaining scope
@@ -11,9 +77,9 @@
 - **Release boundary:** Local development only. Exercise 6 documentation, security verification, PR review and merge remain pending.
 
 
-> **Project stage:** Phase 7 — Frontend implementation completed and merged into `main`  
-> **Current milestone:** Phase 8 — Exercise 6 final review  
-> **Implementation:** Server-rendered FastAPI/Jinja2 frontend using PostgreSQL-backed court service; fictional test fixtures  
+> **Project stage:** Phase 7 — Frontend implementation completed and merged into `main`
+> **Current milestone:** Phase 8 — Exercise 6 final review
+> **Implementation:** Server-rendered FastAPI/Jinja2 frontend using PostgreSQL-backed court service; fictional test fixtures
 > **Deployment:** Local development and local Docker/kind verification; not approved for public deployment
 
 ## 1. Purpose and Scope
