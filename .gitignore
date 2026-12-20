@@ -25,6 +25,7 @@ Thumbs.db
 *.tfstate
 *.tfstate.*
 *.tfplan
+*.tfbackend
 crash.log
 crash.*.log
 override.tf
