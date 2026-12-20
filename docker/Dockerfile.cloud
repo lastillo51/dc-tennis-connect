@@ -1,0 +1,33 @@
+# syntax=docker/dockerfile:1
+
+# Use the existing application Python runtime.
+FROM python:3.14-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
+WORKDIR /app
+
+# Create an unprivileged application identity.
+RUN groupadd --system appgroup \
+    && useradd --system --gid appgroup \
+       --home-dir /app --no-create-home appuser
+
+# Install the existing application dependencies.
+COPY requirements.txt .
+
+RUN python -m pip install --no-cache-dir \
+        -r requirements.txt \
+    && python -m pip uninstall -y pip setuptools wheel
+
+# Include application source and database migrations.
+COPY --chown=appuser:appgroup app/ ./app/
+COPY --chown=appuser:appgroup alembic/ ./alembic/
+COPY --chown=appuser:appgroup alembic.ini ./alembic.ini
+
+# Run the application without root privileges.
+USER appuser
+
+EXPOSE 8000
+
+CMD ["python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

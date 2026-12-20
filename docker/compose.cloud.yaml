@@ -1,0 +1,94 @@
+name: dc-tennis-cloud
+
+x-application: &application
+  image: ${APP_IMAGE:?Set APP_IMAGE}
+  environment:
+    DB_HOST: db
+    DB_PORT: "5432"
+    DB_NAME: dc_tennis_cloud
+    DB_USER: dc_tennis
+    DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+    AUTH_APPLICATION_ORIGIN: ${AUTH_APPLICATION_ORIGIN:?Set AUTH_APPLICATION_ORIGIN}
+    AUTH_ALLOW_LOCAL_HTTP: "0"
+  networks:
+    - database
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+
+services:
+  db:
+    image: ${POSTGRES_IMAGE:-postgres:17}
+    environment:
+      POSTGRES_DB: dc_tennis_cloud
+      POSTGRES_USER: dc_tennis
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - database
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  migrate:
+    <<: *application
+    command:
+      - python
+      - -m
+      - alembic
+      - upgrade
+      - head
+    depends_on:
+      db:
+        condition: service_healthy
+    profiles:
+      - operations
+    restart: "no"
+
+  api:
+    <<: *application
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    networks:
+      - database
+      - frontend
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  database:
+    internal: true
+  frontend:
+
+volumes:
+  postgres_data:

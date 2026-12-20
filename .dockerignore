@@ -56,3 +56,6 @@ app/tests/
 
 # Other local container configuration
 docker/
+
+# Cloud deployment files are not application image content
+deploy/
