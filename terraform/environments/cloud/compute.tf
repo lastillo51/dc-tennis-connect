@@ -54,6 +54,12 @@ resource "aws_instance" "application" {
 
   iam_instance_profile = aws_iam_instance_profile.ec2.name
 
+  user_data = file(
+    "${path.module}/../../../deploy/cloud/bootstrap.sh"
+  )
+
+  user_data_replace_on_change = true
+
   monitoring                           = false
   instance_initiated_shutdown_behavior = "stop"
 
