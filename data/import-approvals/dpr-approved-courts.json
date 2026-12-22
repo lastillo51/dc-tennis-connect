@@ -1,5 +1,24 @@
 {
   "schema_version": 1,
   "source_name": "dcgis-dpr-parks",
-  "approved_facilities": []
+  "approved_facilities": [
+    {
+      "source_identifier": "DPR_0506",
+      "public_access": true,
+      "evidence_url": "https://dpr.dc.gov/page/banneker-recreation-center",
+      "verified_at": "2026-12-22T18:42:57.357014+00:00"
+    },
+    {
+      "source_identifier": "DPR_0445",
+      "public_access": true,
+      "evidence_url": "https://dpr.dc.gov/page/takoma-community-center",
+      "verified_at": "2026-12-22T18:42:57.357014+00:00"
+    },
+    {
+      "source_identifier": "DPR_0472",
+      "public_access": true,
+      "evidence_url": "https://dpr.dc.gov/page/volta-park-recreation-center",
+      "verified_at": "2026-12-22T18:42:57.357014+00:00"
+    }
+  ]
 }

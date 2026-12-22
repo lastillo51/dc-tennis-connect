@@ -14,11 +14,10 @@ COMPOSE=(
 )
 
 test -s "$DEPLOY_DIR/cloud.env"
+test -s "$DEPLOY_DIR/Caddyfile"
 
 "${COMPOSE[@]}" config --quiet
 
-# Retrieve the non-secret image reference without printing
-# the environment file or sourcing it as executable code.
 APP_IMAGE="$(
     sed -n 's/^APP_IMAGE=//p' "$DEPLOY_DIR/cloud.env"
 )"
@@ -30,21 +29,26 @@ aws ecr get-login-password --region us-east-1 \
         --username AWS \
         --password-stdin "$REGISTRY"
 
-# Remove the temporary registry login after deployment.
 trap 'docker logout "$REGISTRY" >/dev/null 2>&1 || true' EXIT
 
-"${COMPOSE[@]}" pull db api
+"${COMPOSE[@]}" pull db api proxy
+
+# Stop application traffic before database migrations.
+"${COMPOSE[@]}" stop proxy api
 
 "${COMPOSE[@]}" up -d --wait --wait-timeout 180 db
 
-# Apply migrations before starting the application.
 "${COMPOSE[@]}" run --rm --no-deps migrate
 
 "${COMPOSE[@]}" up -d --wait --wait-timeout 180 api
 
+"${COMPOSE[@]}" up -d proxy
+
+# Verify the application from inside its container.
+"${COMPOSE[@]}" exec -T api python -c \
+    "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5).read().decode())"
+
 "${COMPOSE[@]}" ps
 
-curl --fail --silent --show-error \
-    http://127.0.0.1:8000/health
-
-printf '\nPASS: Cloud application deployed\n'
+echo "PASS: Application and reverse proxy deployed"
+echo "Trusted HTTPS verification remains required"

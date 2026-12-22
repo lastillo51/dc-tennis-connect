@@ -9,7 +9,8 @@ PARAMETER="/dc-tennis-connect/cloud/db-password"
 
 APP_IMAGE="${1:?Supply the application image digest}"
 POSTGRES_IMAGE="${2:?Supply the PostgreSQL image digest}"
-APP_ORIGIN="${3:-https://localhost}"
+CADDY_IMAGE="${3:?Supply the Caddy image digest}"
+APP_ORIGIN="${4:-https://localhost:18443}"
 
 if [[ ! "$APP_IMAGE" =~ ^[0-9]{12}\.dkr\.ecr\.us-east-1\.amazonaws\.com/dc-tennis-connect@sha256:[a-f0-9]{64}$ ]]; then
     echo "FAIL: Expected a project ECR image digest"
@@ -21,8 +22,13 @@ if [[ ! "$POSTGRES_IMAGE" =~ ^(docker\.io/library/)?postgres@sha256:[a-f0-9]{64}
     exit 1
 fi
 
-if [[ "$APP_ORIGIN" != https://* ]]; then
-    echo "FAIL: HTTPS application origin required"
+if [[ ! "$CADDY_IMAGE" =~ ^(docker\.io/library/)?caddy@sha256:[a-f0-9]{64}$ ]]; then
+    echo "FAIL: Expected a Caddy image digest"
+    exit 1
+fi
+
+if [[ "$APP_ORIGIN" != "https://localhost:18443" ]]; then
+    echo "FAIL: Unexpected application origin"
     exit 1
 fi
 
@@ -35,8 +41,6 @@ DB_PASSWORD="$(
         --output text
 )"
 
-# The generated password uses hexadecimal characters.
-# This avoids shell and Compose interpolation ambiguity.
 if [[ ! "$DB_PASSWORD" =~ ^[a-f0-9]{64}$ ]]; then
     echo "FAIL: Unexpected database password format"
     exit 1
@@ -51,6 +55,7 @@ trap 'rm -f "$TEMP_FILE"' EXIT
 {
     printf 'APP_IMAGE=%s\n' "$APP_IMAGE"
     printf 'POSTGRES_IMAGE=%s\n' "$POSTGRES_IMAGE"
+    printf 'CADDY_IMAGE=%s\n' "$CADDY_IMAGE"
     printf 'DB_PASSWORD=%s\n' "$DB_PASSWORD"
     printf 'AUTH_APPLICATION_ORIGIN=%s\n' "$APP_ORIGIN"
 } > "$TEMP_FILE"
@@ -60,4 +65,4 @@ mv "$TEMP_FILE" "$DEPLOY_DIR/cloud.env"
 
 unset DB_PASSWORD
 
-echo "PASS: Protected cloud environment configured"
+echo "PASS: Protected HTTPS cloud environment configured"

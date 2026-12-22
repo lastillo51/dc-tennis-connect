@@ -63,8 +63,6 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    ports:
-      - "127.0.0.1:8000:8000"
     networks:
       - database
       - frontend
@@ -85,6 +83,28 @@ services:
         max-size: "10m"
         max-file: "3"
 
+  proxy:
+    image: ${CADDY_IMAGE:?Set CADDY_IMAGE}
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
 networks:
   database:
     internal: true
@@ -92,3 +112,5 @@ networks:
 
 volumes:
   postgres_data:
+  caddy_data:
+  caddy_config:
