@@ -10,6 +10,18 @@ variable "github_repository" {
   default     = "lastillo51/dc-tennis-connect"
 }
 
+variable "github_repository_owner_id" {
+  description = "Immutable numeric GitHub repository owner ID."
+  type        = string
+  default     = "88683577"
+}
+
+variable "github_repository_id" {
+  description = "Immutable numeric GitHub repository ID."
+  type        = string
+  default     = "1425057161"
+}
+
 resource "aws_iam_openid_connect_provider" "github" {
   count = var.create_github_oidc_provider ? 1 : 0
 
@@ -26,6 +38,21 @@ locals {
     ? aws_iam_openid_connect_provider.github[0].arn
     : "arn:${data.aws_partition.current.partition}:iam::${var.aws_account_id}:oidc-provider/token.actions.githubusercontent.com"
   )
+
+  github_repository_owner = split("/", var.github_repository)[0]
+  github_repository_name  = split("/", var.github_repository)[1]
+
+  github_oidc_subject = join("", [
+    "repo:",
+    local.github_repository_owner,
+    "@",
+    var.github_repository_owner_id,
+    "/",
+    local.github_repository_name,
+    "@",
+    var.github_repository_id,
+    ":ref:refs/heads/infra/aws-cloud-deployment"
+  ])
 }
 
 data "aws_iam_policy_document" "github_assume_role" {
@@ -47,10 +74,7 @@ data "aws_iam_policy_document" "github_assume_role" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-
-      values = [
-        "repo:${var.github_repository}:ref:refs/heads/infra/aws-cloud-deployment"
-      ]
+      values   = [local.github_oidc_subject]
     }
   }
 }
