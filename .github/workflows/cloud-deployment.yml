@@ -1,0 +1,221 @@
+name: DC Tennis Connect Cloud Deployment
+
+on:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Deploy the published image to EC2
+        type: boolean
+        default: false
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dc-tennis-cloud-deployment
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Application and Security Verification
+    if: github.ref == 'refs/heads/infra/aws-cloud-deployment'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    env:
+      RUN_DB_TESTS: "0"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip check
+
+      - name: Run application tests
+        run: python -m pytest app/tests/ -q
+
+      - name: Install Semgrep
+        run: python -m pip install semgrep
+
+      - name: Run SAST
+        run: |
+          semgrep scan \
+            --config p/security-audit \
+            --severity ERROR \
+            --error \
+            app/
+
+  publish:
+    name: Build and Publish Cloud Image
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    permissions:
+      contents: read
+      id-token: write
+
+    outputs:
+      digest: ${{ steps.publish.outputs.digest }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOYMENT_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-session-name: github-publish-${{ github.run_id }}
+
+      - name: Verify federated identity
+        run: aws sts get-caller-identity
+
+      - name: Authenticate to Amazon ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build cloud image
+        run: |
+          docker build \
+            --platform linux/amd64 \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            -f docker/Dockerfile.cloud \
+            -t dc-tennis-connect:ci-cloud \
+            .
+
+      - name: Verify cloud migration revision
+        run: |
+          docker run --rm dc-tennis-connect:ci-cloud \
+            python -m alembic heads
+
+      - name: Scan cloud image
+        uses: aquasecurity/trivy-action@0.33.1
+        with:
+          image-ref: dc-tennis-connect:ci-cloud
+          format: table
+          severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
+          exit-code: "0"
+
+      - name: Publish immutable image
+        id: publish
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          REPOSITORY: ${{ vars.ECR_REPOSITORY }}
+        run: |
+          set -euo pipefail
+
+          TAG="${GITHUB_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          IMAGE="$REGISTRY/$REPOSITORY:$TAG"
+
+          docker tag dc-tennis-connect:ci-cloud "$IMAGE"
+          docker push "$IMAGE"
+
+          DIGEST="$(
+            aws ecr describe-images \
+              --repository-name "$REPOSITORY" \
+              --image-ids "imageTag=$TAG" \
+              --query 'imageDetails[0].imageDigest' \
+              --output text
+          )"
+
+          [[ "$DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]
+
+          echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
+
+          {
+            echo "### Published cloud image"
+            echo "- Revision: $GITHUB_SHA"
+            echo "- Tag: $TAG"
+            echo "- Digest: $DIGEST"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    name: Deploy Cloud Application
+    needs: publish
+    if: inputs.deploy == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOYMENT_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-session-name: github-deploy-${{ github.run_id }}
+
+      - name: Verify EC2 is running
+        env:
+          INSTANCE_ID: ${{ vars.EC2_INSTANCE_ID }}
+        run: |
+          STATE="$(
+            aws ec2 describe-instances \
+              --instance-ids "$INSTANCE_ID" \
+              --query 'Reservations[0].Instances[0].State.Name' \
+              --output text
+          )"
+
+          test "$STATE" = running
+
+      - name: Execute controlled deployment
+        env:
+          INSTANCE_ID: ${{ vars.EC2_INSTANCE_ID }}
+          DOCUMENT: ${{ vars.SSM_DEPLOYMENT_DOCUMENT }}
+          DIGEST: ${{ needs.publish.outputs.digest }}
+        run: |
+          set -euo pipefail
+
+          [[ "$DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]
+
+          COMMAND_ID="$(
+            aws ssm send-command \
+              --instance-ids "$INSTANCE_ID" \
+              --document-name "$DOCUMENT" \
+              --parameters "ImageDigest=$DIGEST" \
+              --query Command.CommandId \
+              --output text
+          )"
+
+          echo "Deployment command: $COMMAND_ID"
+
+          for attempt in $(seq 1 180); do
+            STATUS="$(
+              aws ssm get-command-invocation \
+                --command-id "$COMMAND_ID" \
+                --instance-id "$INSTANCE_ID" \
+                --query Status \
+                --output text 2>/dev/null
+            )" || STATUS="Pending"
+
+            case "$STATUS" in
+              Success)
+                echo "PASS: Cloud deployment succeeded"
+                exit 0
+                ;;
+              Pending|InProgress|Delayed)
+                sleep 5
+                ;;
+              *)
+                echo "FAIL: Deployment status $STATUS"
+                exit 1
+                ;;
+            esac
+          done
+
+          echo "FAIL: Deployment verification timed out"
+          exit 1
