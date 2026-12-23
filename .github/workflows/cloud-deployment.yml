@@ -105,13 +105,34 @@ jobs:
           docker run --rm dc-tennis-connect:ci-cloud \
             python -m alembic heads
 
+      - name: Install Trivy
+        run: |
+          set -euo pipefail
+
+          sudo apt-get update
+          sudo apt-get install -y wget gnupg
+
+          wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key \
+            | gpg --dearmor \
+            | sudo tee /usr/share/keyrings/trivy.gpg > /dev/null
+
+          echo "deb [signed-by=/usr/share/keyrings/trivy.gpg] https://aquasecurity.github.io/trivy-repo/deb generic main" \
+            | sudo tee /etc/apt/sources.list.d/trivy.list
+
+          sudo apt-get update
+          sudo apt-get install -y trivy
+
+      - name: Verify Trivy installation
+        run: trivy --version
+
       - name: Scan cloud image
-        uses: aquasecurity/trivy-action@0.33.1
-        with:
-          image-ref: dc-tennis-connect:ci-cloud
-          format: table
-          severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
-          exit-code: "0"
+        run: |
+          trivy image \
+            --scanners vuln \
+            --format table \
+            --severity UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL \
+            --exit-code 0 \
+            dc-tennis-connect:ci-cloud
 
       - name: Publish immutable image
         id: publish
