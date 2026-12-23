@@ -38,10 +38,14 @@ services:
       start_period: 20s
     restart: unless-stopped
     logging:
-      driver: json-file
+      driver: awslogs
       options:
-        max-size: "10m"
-        max-file: "3"
+        awslogs-region: us-east-1
+        awslogs-group: /dc-tennis-connect/cloud/application
+        awslogs-stream: postgresql
+        awslogs-create-group: "false"
+        mode: non-blocking
+        max-buffer-size: "4m"
 
   migrate:
     <<: *application
@@ -90,10 +94,14 @@ services:
       start_period: 30s
     restart: unless-stopped
     logging:
-      driver: json-file
+      driver: awslogs
       options:
-        max-size: "10m"
-        max-file: "3"
+        awslogs-region: us-east-1
+        awslogs-group: /dc-tennis-connect/cloud/application
+        awslogs-stream: api
+        awslogs-create-group: "false"
+        mode: non-blocking
+        max-buffer-size: "4m"
 
   proxy:
     image: ${CADDY_IMAGE:?Set CADDY_IMAGE}
@@ -113,10 +121,14 @@ services:
       - no-new-privileges:true
     restart: unless-stopped
     logging:
-      driver: json-file
+      driver: awslogs
       options:
-        max-size: "10m"
-        max-file: "3"
+        awslogs-region: us-east-1
+        awslogs-group: /dc-tennis-connect/cloud/application
+        awslogs-stream: caddy
+        awslogs-create-group: "false"
+        mode: non-blocking
+        max-buffer-size: "4m"
 
 networks:
   database:
