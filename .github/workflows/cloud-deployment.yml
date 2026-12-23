@@ -9,6 +9,12 @@ on:
         default: false
         required: true
 
+  push:
+    branches:
+      - infra/aws-cloud-deployment
+    paths:
+      - ".github/workflows/cloud-deployment.yml"
+
 permissions:
   contents: read
 
@@ -143,7 +149,7 @@ jobs:
   deploy:
     name: Deploy Cloud Application
     needs: publish
-    if: inputs.deploy == true
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy == true
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
