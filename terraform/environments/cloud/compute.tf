@@ -42,6 +42,14 @@ locals {
 resource "aws_instance" "application" {
   count = var.enable_compute ? 1 : 0
 
+  lifecycle {
+    prevent_destroy = true
+
+    ignore_changes = [
+      associate_public_ip_address
+    ]
+  }
+
   ami           = local.selected_ami_id
   instance_type = var.instance_type
 
