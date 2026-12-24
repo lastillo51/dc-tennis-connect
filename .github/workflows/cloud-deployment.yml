@@ -101,9 +101,18 @@ jobs:
             .
 
       - name: Verify cloud migration revision
+        shell: bash
         run: |
-          docker run --rm dc-tennis-connect:ci-cloud \
-            python -m alembic heads
+          set -euo pipefail
+
+          REVISION="$(
+            docker run --rm dc-tennis-connect:ci-cloud \
+              python -m alembic heads
+          )"
+
+          echo "$REVISION"
+
+          test "$REVISION" = "97e9fa1b8428 (head)"
 
       - name: Install Trivy
         run: |
