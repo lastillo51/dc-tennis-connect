@@ -179,7 +179,15 @@ jobs:
   deploy:
     name: Deploy Cloud Application
     needs: publish
-    if: github.event_name == 'workflow_dispatch' && inputs.deploy == true
+    if: >
+      github.ref == 'refs/heads/infra/aws-cloud-deployment' &&
+      (
+        github.event_name == 'push' ||
+        (
+          github.event_name == 'workflow_dispatch' &&
+          inputs.deploy == true
+        )
+      )
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
@@ -216,7 +224,15 @@ jobs:
         run: |
           set -euo pipefail
 
+          : "${INSTANCE_ID:?EC2_INSTANCE_ID variable missing}"
+          : "${DOCUMENT:?SSM_DEPLOYMENT_DOCUMENT variable missing}"
+          : "${DIGEST:?Published image digest missing}"
+
+          [[ "$INSTANCE_ID" =~ ^i-[a-f0-9]{17}$ ]]
+          [[ "$DOCUMENT" =~ ^[a-zA-Z0-9_.:/-]{3,200}$ ]]
           [[ "$DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]
+
+          echo "PASS: Deployment variables validated"
 
           COMMAND_ID="$(
             aws ssm send-command \
@@ -227,7 +243,15 @@ jobs:
               --output text
           )"
 
+          [[ "$COMMAND_ID" =~ ^[a-f0-9-]{36}$ ]]
+
           echo "Deployment command: $COMMAND_ID"
+
+          {
+            echo "### Cloud deployment"
+            echo "- Image digest: $DIGEST"
+            echo "- SSM command ID: $COMMAND_ID"
+          } >> "$GITHUB_STEP_SUMMARY"
 
           for attempt in $(seq 1 180); do
             STATUS="$(
@@ -238,9 +262,13 @@ jobs:
                 --output text 2>/dev/null
             )" || STATUS="Pending"
 
+            echo "Deployment status: $STATUS"
+
             case "$STATUS" in
               Success)
                 echo "PASS: Cloud deployment succeeded"
+                echo "- Deployment result: PASS" \
+                  >> "$GITHUB_STEP_SUMMARY"
                 exit 0
                 ;;
               Pending|InProgress|Delayed)
