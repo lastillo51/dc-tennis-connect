@@ -181,13 +181,8 @@ jobs:
     needs: publish
     if: >
       github.ref == 'refs/heads/infra/aws-cloud-deployment' &&
-      (
-        github.event_name == 'push' ||
-        (
-          github.event_name == 'workflow_dispatch' &&
-          inputs.deploy == true
-        )
-      )
+      github.event_name == 'workflow_dispatch' &&
+      inputs.deploy == true
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
