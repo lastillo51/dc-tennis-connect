@@ -25,7 +25,11 @@ concurrency:
 jobs:
   verify:
     name: Application and Security Verification
-    if: github.ref == 'refs/heads/infra/aws-cloud-deployment'
+
+    # Archived after completion of the temporary AWS deployment.
+    # Recommissioning requires an explicit configuration review.
+    if: ${{ false }}
+
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -179,10 +183,7 @@ jobs:
   deploy:
     name: Deploy Cloud Application
     needs: publish
-    if: >
-      github.ref == 'refs/heads/infra/aws-cloud-deployment' &&
-      github.event_name == 'workflow_dispatch' &&
-      inputs.deploy == true
+    if: ${{ false }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
